@@ -642,9 +642,8 @@ export const SupabaseService = {
         const now = new Date();
         const expirationDate = new Date(profile.premiumUntil);
         
-        if (now > expirationDate) {
-          // Auto-disable if expired
-          await this.updateUserProfile(userId, { isPremium: false });
+        if (!Number.isFinite(expirationDate.getTime()) || now > expirationDate) {
+          // Expired or malformed entitlements are rejected without client-side profile writes.
           return false;
         }
         return true;
