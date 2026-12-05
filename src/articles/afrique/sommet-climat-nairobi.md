@@ -1,4 +1,5 @@
 ---
+status: "draft"
 title: "Sommet sur le Climat à Nairobi : L'Afrique exige une justice financière"
 date: "2026-04-12"
 category: "Afrique"
