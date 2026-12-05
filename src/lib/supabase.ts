@@ -650,11 +650,9 @@ export const SupabaseService = {
         return true;
       }
       
-      // If marked premium but no expiration date, we assume it's lifetime or should be checked by admin
-      // But for safety, news sites usually have durations. 
-      // If we want total security, we could return false if premiumUntil is missing.
-      // For now, return true but log warning.
-      return true;
+      // A paid subscription must always have a verifiable expiration date.
+      // Legacy records without one are not treated as active automatically.
+      return false;
     }
     return false;
   },
@@ -689,8 +687,11 @@ export const SupabaseService = {
     return data as UserProfile[];
   },
 
-  async recordTransaction(userId: string, email: string, amount: number, method: string, type: 'subscription' | 'donation', status: 'pending' | 'success' | 'failed' = 'success'): Promise<void> {
-    if (isPlaceholder) return;
+  async recordTransaction(userId: string, email: string, amount: number, method: string, type: 'subscription' | 'donation', status: 'pending' | 'success' | 'failed' = 'pending'): Promise<void> {
+    if (isPlaceholder) throw new Error("Le service de paiement n'est pas configuré.");
+    if (!userId || !email || !Number.isFinite(amount) || amount <= 0 || !method) {
+      throw new Error("Données de transaction invalides.");
+    }
     const { error } = await supabase.from('transactions').insert({
       userId,
       email,
@@ -700,7 +701,7 @@ export const SupabaseService = {
       status,
       date: new Date().toISOString()
     });
-    if (error) console.error("Error recording transaction:", error);
+    if (error) throw error;
   },
 
   async getTransactions(): Promise<any[]> {
