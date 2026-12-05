@@ -4711,25 +4711,34 @@ export default function App() {
                       </div>
                     </div>
 
-                    <button 
-                      onClick={() => {
-                        const amountVal = parseInt(selectedAmount) || 0;
-                        const payLink = siteSettings.paymentLinks?.[selectedPayment];
-                        
-                        // Record transaction in DB
-                        SupabaseService.recordTransaction(
-                          currentUser?.uid || 'anonymous',
-                          currentUser?.email || 'visiteur@anonyme.com',
-                          amountVal,
-                          selectedPayment,
-                          'donation',
-                          'pending' // Aucune confirmation de paiement n'est disponible dans le navigateur
-                        );
+                    <button
+                      onClick={async () => {
+                        const amountVal = Number(selectedAmount);
+                        if (!Number.isFinite(amountVal) || amountVal <= 0) {
+                          window.alert('Veuillez saisir un montant de don valide.');
+                          return;
+                        }
 
-                        if (payLink) {
+                        const payLink = siteSettings.paymentLinks?.[selectedPayment];
+                        if (!payLink) {
+                          window.alert("Ce moyen de paiement n'est pas encore configuré. Aucun paiement n'a été enregistré ni confirmé.");
+                          return;
+                        }
+
+                        try {
+                          // A redirect is not proof of payment. Keep the attempt pending.
+                          await SupabaseService.recordTransaction(
+                            currentUser?.uid || 'anonymous',
+                            currentUser?.email || 'visiteur@anonyme.com',
+                            amountVal,
+                            selectedPayment,
+                            'donation',
+                            'pending'
+                          );
                           window.location.href = payLink;
-                        } else {
-                          setDonationSuccess(true);
+                        } catch (error) {
+                          console.error('Donation attempt could not be recorded:', error);
+                          window.alert("Impossible d'initialiser le don. Aucun paiement n'a été confirmé.");
                         }
                       }}
                       className="w-full bg-slate-900 text-white py-6 rounded-3xl font-black text-lg shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3"
