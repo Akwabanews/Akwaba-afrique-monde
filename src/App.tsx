@@ -4639,9 +4639,9 @@ export default function App() {
                   <div className="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
                     <Heart size={40} fill="currentColor" />
                   </div>
-                  <h2 className="text-3xl font-black">Merci pour votre générosité !</h2>
+                  <h2 className="text-3xl font-black">Votre soutien est en attente de confirmation</h2>
                   <p className="text-slate-600 max-w-md mx-auto">
-                    Votre don de <span className="font-bold text-slate-900">{selectedAmount} F</span> a été reçu avec succès. Vous recevrez un reçu par email sous peu.
+                    Votre intention de don de <span className="font-bold text-slate-900">{selectedAmount} F</span> a été enregistrée. Le paiement ne sera considéré comme reçu qu'après confirmation par le prestataire.
                   </p>
                   <button 
                     onClick={() => { setDonationSuccess(false); goHome(); }}
@@ -4723,7 +4723,7 @@ export default function App() {
                           amountVal,
                           selectedPayment,
                           'donation',
-                          'success' // We assume success if no payLink, or pending if redirect
+                          'pending' // Aucune confirmation de paiement n'est disponible dans le navigateur
                         );
 
                         if (payLink) {
