@@ -980,9 +980,10 @@ export const AdminDashboard = ({
                    {/* Moyens de Paiement */}
                   <div className="space-y-8">
                     <h4 className="text-xl font-black flex items-center gap-2 border-b border-slate-50 pb-4">
-                      <CheckCircle className="text-emerald-500" size={24} /> 
-                      Moyens de Paiement Activés
+                      <CheckCircle className="text-emerald-500" size={24} />
+                      Configuration des moyens de paiement
                     </h4>
+                    <p className="text-xs text-slate-500">Un moyen n'apparaîtra aux visiteurs que s'il est activé et associé à une URL HTTPS de paiement valide. La validation du paiement et l'activation Premium nécessitent ensuite une confirmation côté serveur.</p>
                     <div className="grid grid-cols-1 gap-4">
                       {Object.entries({
                         paypal: 'PayPal',
@@ -991,7 +992,8 @@ export const AdminDashboard = ({
                         orangeMoney: 'Orange Money',
                         wave: 'Wave',
                         mtn: 'MTN Mobile Money',
-                        moov: 'Moov Money'
+                        moov: 'Moov Money',
+                        revolut: 'Revolut'
                       }).map(([key, label]) => (
                         <div key={key} className={cn(
                           "p-6 rounded-3xl border-2 transition-all flex flex-col gap-4",
