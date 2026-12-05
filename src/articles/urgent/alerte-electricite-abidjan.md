@@ -6,7 +6,7 @@ image: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?q=80&w=2070
 video: "https://youtu.be/0n346uDF0cA?si=H8EgQFaCeNMPCdg_"
 author: "Rédaction Akwaba"
 authorRole: "Service Information"
-excerpt: "La CIE annonce des travaux de maintenance d'urgence sur le réseau haute tension impactant plusieurs quartiers."
+excerpt: "Ancienne alerte datée d'avril 2026, conservée en brouillon dans l'attente d'une vérification de la source et de la date."
 readingTime: "2 min"
 views: 5000
 likes: 120
@@ -14,7 +14,13 @@ commentsCount: 145
 tags: ["Abidjan", "Électricité", "CIE", "Service Public"]
 ---
 
-# Alerte Info : Travaux d'urgence sur le réseau électrique
+# Ancienne alerte à ne pas rediffuser
+
+> **Brouillon éditorial — avril 2026.** Cette information est ancienne et ne doit pas être présentée comme une alerte actuelle. Elle restera non publiée jusqu'à vérification indépendante de la date, de la source et des zones concernées.
+
+## Règle de publication
+
+Une information de coupure de courant doit être confirmée par un communiqué récent de la CIE ou par une source officielle identifiable. En l'absence de confirmation actuelle, aucune alerte ne doit être diffusée.
 
 La Compagnie Ivoirienne d'Électricité (CIE) informe ses usagers que des travaux de maintenance critique auront lieu ce soir à partir de 21h.
 

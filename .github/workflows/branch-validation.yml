@@ -1,0 +1,63 @@
+name: Branch validation (no deployment)
+
+on:
+  push:
+    branches:
+      - feature/editorial-automation
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: akwaba-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    name: Dependency remediation, TypeScript, lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout test branch
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Apply non-breaking security updates
+        continue-on-error: true
+        run: npm audit fix
+      - name: Commit compatible dependency updates
+        run: |
+          if ! git diff --quiet -- package.json package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package.json package-lock.json
+            git commit -m "fix(security): apply compatible dependency updates"
+            git push
+          fi
+      - name: Audit remaining vulnerabilities
+        run: |
+          npm audit --json > npm-audit.json || true
+          node <<'NODE'
+          const fs = require('fs');
+          const audit = JSON.parse(fs.readFileSync('npm-audit.json', 'utf8'));
+          const counts = audit.metadata?.vulnerabilities || {};
+          console.log('Remaining dependency vulnerabilities:', JSON.stringify(counts));
+          for (const [name, item] of Object.entries(audit.vulnerabilities || {})) {
+            console.log(name + ' [' + item.severity + ']: ' + item.via.map(v => typeof v === 'string' ? v : v.title).join('; '));
+          }
+          if ((counts.critical || 0) > 0) {
+            console.error('Critical dependency vulnerabilities remain.');
+            process.exitCode = 1;
+          }
+          NODE
+      - name: Run lint and TypeScript checks
+        run: npm run lint
+      - name: Build application (no deploy)
+        run: npm run build

@@ -789,14 +789,17 @@ const EventDetailView = ({ event, onBack }: { event: Event, onBack: () => void }
   );
 };
 
-const GoogleAd = ({ className, label = "Annonce Google" }: { className?: string, label?: string }) => (
-  <div className={cn("bg-slate-100 border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center relative overflow-hidden group min-h-[100px]", className)}>
-    <div className="absolute top-0 right-0 bg-slate-200 px-2 py-0.5 text-[8px] font-bold text-slate-500 uppercase">Ad</div>
-    <span className="text-[9px] text-slate-400 uppercase font-bold mb-1">{label}</span>
-    <div className="w-12 h-px bg-slate-200 mb-2" />
-    <div className="text-slate-300 font-bold text-sm">Espace Publicitaire</div>
-  </div>
-);
+// No fake ad placeholders: real provider tags will be rendered only after configuration.
+const GoogleAd = (_props: { className?: string, label?: string }) => null;
+
+const getConfiguredPaymentMethods = (settings: SiteSettings): Record<string, boolean> => {
+  const configured: Record<string, boolean> = {};
+  Object.entries(settings.activePaymentMethods || {}).forEach(([method, enabled]) => {
+    const link = settings.paymentLinks?.[method as keyof NonNullable<SiteSettings['paymentLinks']>];
+    configured[method] = Boolean(enabled && typeof link === 'string' && /^https:\/\//i.test(link.trim()));
+  });
+  return configured;
+};
 
 const SkeletonArticleCard = () => (
   <div className="bg-white rounded-[40px] p-6 space-y-4 shadow-sm border border-slate-100 animate-pulse">
@@ -1172,14 +1175,20 @@ const PollCard = ({ poll, onVote, hasVoted }: { poll: Poll, onVote: (optionId: s
   );
 };
 
-const WebTVView = ({ videos, onVideoClick }: { videos: WebTV[], onVideoClick: (v: WebTV) => void }) => {
+const WebTVView = ({ videos, onVideoClick, channelUrl }: { videos: WebTV[], onVideoClick: (v: WebTV) => void, channelUrl?: string }) => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-12 space-y-12">
       <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-slate-100 pb-10">
         <div>
           <h2 className="text-5xl font-display font-black tracking-tighter italic">WEB <span className="text-secondary">TV</span></h2>
           <p className="text-slate-500 font-medium">L'actualité décryptée en images et en vidéos.</p>
+          <p className="text-sm text-slate-500 max-w-2xl mt-3">Reportages, archives, entretiens et analyses vidéo. Chaque vidéo sélectionnée doit être contextualisée et reliée à une source ou à un sujet éditorial.</p>
         </div>
+        {channelUrl && (
+          <a href={channelUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-white font-bold shadow-lg hover:bg-red-700 transition-colors">
+            <Youtube size={20} /> Voir la chaîne YouTube
+          </a>
+        )}
       </div>
 
       {videos.length > 0 ? (
@@ -1223,7 +1232,9 @@ const WebTVView = ({ videos, onVideoClick }: { videos: WebTV[], onVideoClick: (v
         <div className="text-center py-20 bg-slate-50 rounded-[40px] border-2 border-dotted border-slate-200">
            <div className="flex flex-col items-center gap-4 opacity-50">
             <MonitorOff size={64} className="text-slate-300" />
-            <p className="font-black text-slate-400 uppercase tracking-widest">Aucune vidéo disponible pour le moment</p>
+            <p className="font-black text-slate-700 uppercase tracking-widest">La rédaction prépare sa sélection vidéo</p>
+            <p className="text-sm text-slate-500 max-w-xl text-center">Cette rubrique accueillera des vidéos publiques de sources identifiées, accompagnées d'un titre, d'une date, d'un résumé et d'un lien vers leur publication d'origine. Aucune vidéo ne sera intégrée sans vérification de sa pertinence et de ses droits d'utilisation.</p>
+            {channelUrl && <a href={channelUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-3 text-white font-bold"><Youtube size={18} /> Retrouver Akwaba Info sur YouTube</a>}
           </div>
         </div>
       )}
@@ -1991,21 +2002,23 @@ export default function App() {
     maintenanceMode: false,
     urgentBannerActive: false,
     urgentBannerText: "",
-    flashNews: "Côte d'Ivoire : Lancement d'un nouveau programme de soutien aux startups technologiques à Abidjan.;Économie : La ZLECAf annonce une progression record des échanges intra-africains pour le premier trimestre.;Sport : Les préparatifs de la prochaine CAN avancent à grands pas, inspection des stades terminée.;Culture : Le festival des musiques urbaines d'Anoumabo (FEMUA) dévoile sa programmation internationale.;Monde : Sommet extraordinaire de l'Union Africaine sur la sécurité alimentaire prévu le mois prochain.",
+    flashNews: "Côte d’Ivoire : le gouvernement annonce le renforcement des actions en faveur des jeunes (5 décembre).;Côte d’Ivoire–Bénin : échanges d’expériences autour de la coopération agricole.;Daoukro : des infrastructures hospitalières modernisées et un plateau technique renforcé.;Côte d’Ivoire : 341 accidents de la circulation recensés du 1er au 3 décembre ; les autorités appellent à la prudence.;Ligue des champions de la CAF : le Zamalek s’impose 1-0 face au MC Alger (résultat rapporté le 5 décembre).",
     // Donations & Premium
     donationAmounts: [5000, 10000, 25000],
     donationPaymentMethods: ['PayPal', 'Orange Money', 'Wave', 'MTN', 'Moov', 'Stripe', 'Flutterwave'],
     premiumPrice: 5000,
-    isDonationActive: true,
-    isPremiumActive: true,
+    // Payment features stay disabled until a real provider/account is configured.
+    isDonationActive: false,
+    isPremiumActive: false,
     activePaymentMethods: {
-      paypal: true,
+      paypal: false,
       stripe: false,
       flutterwave: false,
-      orangeMoney: true,
-      mtn: true,
+      orangeMoney: false,
+      mtn: false,
       moov: false,
-      wave: true
+      wave: false,
+      revolut: false
     },
     paymentLinks: {
       paypal: "",
@@ -2284,7 +2297,17 @@ export default function App() {
           SupabaseService.getLiveBlogs().catch(() => [])
         ]);
         
-        if (cloudArticles && cloudArticles.length > 0) setAdminArticles(cloudArticles);
+        if (cloudArticles && cloudArticles.length > 0) {
+          // Keep repository-backed editorial files visible alongside database articles.
+          // The database version wins when the slug already exists.
+          const cloudSlugs = new Set(cloudArticles.map(article => article.slug).filter(Boolean));
+          const localEditorial = MOCK_ARTICLES.filter(article => !cloudSlugs.has(article.slug));
+          setAdminArticles([...cloudArticles, ...localEditorial].sort(
+            (left, right) => new Date(right.date).getTime() - new Date(left.date).getTime()
+          ));
+        } else if (MOCK_ARTICLES.length > 0) {
+          setAdminArticles(MOCK_ARTICLES);
+        }
         if (cloudEvents && cloudEvents.length > 0) setAdminEvents(cloudEvents);
         if (cloudSettings) setSiteSettings(cloudSettings);
         if (cloudComments) setAllComments(cloudComments);
@@ -2313,42 +2336,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // Check for payment success redirection (e.g. ?payment_success=true&method=PayPal)
-    if (!isAuthChecked || !currentUser) return;
-
+    // A browser redirect or query parameter is never proof of payment.
+    // Premium access must only be granted by a verified server-side provider webhook.
     const params = new URLSearchParams(window.location.search);
     if (params.get('payment_success') === 'true') {
-      const method = params.get('method') || 'unknown';
-      const amount = parseInt(params.get('amount') || '0') || siteSettings.premiumPrice;
-
-      SupabaseService.upgradeToPremium(currentUser.uid, method, siteSettings.premiumDurationMonths || 1)
-        .then(() => {
-          // Record the transaction for history
-          SupabaseService.recordTransaction(
-            currentUser.uid, 
-            currentUser.email, 
-            amount, 
-            method, 
-            'subscription', 
-            'success'
-          );
-          
-          SupabaseService.getUserProfile(currentUser.uid).then(profile => {
-            setCurrentUser(prev => prev ? { 
-              ...prev, 
-              isPremium: true,
-              premiumUntil: profile?.premiumUntil 
-            } : null);
-            setActiveNotification({ message: "Paiement confirmé ! Bienvenue dans le Club Premium.", type: 'success' });
-            // Cleanup URL
-            window.history.replaceState({}, '', window.location.pathname);
-          });
-        }).catch(err => {
-          console.error("Payment confirmation error:", err);
-          setActiveNotification({ message: "Erreur lors de la confirmation du paiement.", type: 'urgent' });
-        });
+      params.delete('payment_success');
+      params.delete('method');
+      params.delete('amount');
+      const query = params.toString();
+      const cleanUrl = window.location.pathname + (query ? `?${query}` : '') + window.location.hash;
+      window.history.replaceState({}, '', cleanUrl);
+      setActiveNotification({
+        message: "Votre retour de paiement a été reçu. L'activation interviendra après vérification sécurisée de la transaction.",
+        type: 'info'
+      });
     }
-  }, [isAuthChecked, currentUser, siteSettings]);
+  }, []);
 
   const handleAdminLogin = async () => {
     try {
@@ -2652,23 +2655,30 @@ export default function App() {
       handleUserLogin();
       return;
     }
-    
-    // Check for custom payment link
-    const payLink = siteSettings.paymentLinks?.[method];
-    if (payLink) {
-       setActiveNotification({ message: "Redirection vers le portail de paiement...", type: 'info' });
-       setTimeout(() => {
-         window.location.href = payLink;
-       }, 1500);
-       return;
+
+    const configuredMethods = getConfiguredPaymentMethods(siteSettings);
+    const payLink = siteSettings.paymentLinks?.[method as keyof NonNullable<SiteSettings['paymentLinks']>];
+    if (!configuredMethods[method] || !payLink || !/^https:\/\//i.test(payLink.trim())) {
+      setActiveNotification({ message: "Ce moyen de paiement n'est pas encore configuré. Aucun abonnement n'a été créé.", type: 'urgent' });
+      return;
     }
 
-    // For manual methods or methods without link, we just show instructions in the modal
-    // We do NOT call upgradeToPremium here anymore.
-    setActiveNotification({ 
-      message: "Veuillez effectuer le paiement via " + method + " pour activer votre abonnement.", 
-      type: 'info' 
-    });
+    try {
+      // Create a pending record before leaving the site. The redirect never activates Premium.
+      await SupabaseService.recordTransaction(
+        currentUser.uid,
+        currentUser.email || '',
+        Number(siteSettings.premiumPrice || 0),
+        method,
+        'subscription',
+        'pending'
+      );
+      setActiveNotification({ message: "Demande enregistrée. Redirection vers le prestataire ; l'abonnement sera activé après confirmation serveur du paiement.", type: 'info' });
+      window.location.assign(payLink);
+    } catch (error) {
+      console.error("Subscription initialization failed:", error);
+      setActiveNotification({ message: "Impossible d'initialiser l'abonnement. Aucun paiement n'a été confirmé.", type: 'urgent' });
+    }
   };
 
   const handleBookmarkArticle = async (articleId: string) => {
@@ -3232,15 +3242,10 @@ export default function App() {
     restDelta: 0.001
   });
 
-  const FLASH_NEWS = siteSettings.flashNews 
-    ? siteSettings.flashNews.split(';').filter(n => n.trim().length > 0)
-    : [
-        "Côte d'Ivoire : Lancement d'un nouveau programme de soutien aux startups technologiques à Abidjan.",
-        "Économie : La ZLECAf annonce une progression record des échanges intra-africains pour le premier trimestre.",
-        "Sport : Les préparatifs de la prochaine CAN avancent à grands pas, inspection des stades terminée.",
-        "Culture : Le festival des musiques urbaines d'Anoumabo (FEMUA) dévoile sa programmation internationale.",
-        "Monde : Sommet extraordinaire de l'Union Africaine sur la sécurité alimentaire prévu le mois prochain."
-      ];
+  const FLASH_NEWS = (siteSettings.flashNews || '')
+    .split(';')
+    .map(item => item.trim())
+    .filter(Boolean);
 
   const trendingArticles = [...adminArticles]
     .filter(article => {
@@ -3895,14 +3900,7 @@ export default function App() {
                     </button>
                   </form>
                 </div>
-                <div className="bg-slate-100 border border-slate-200 rounded-3xl p-8 flex flex-col items-center justify-center text-center relative overflow-hidden group">
-                  <div className="absolute top-0 right-0 bg-slate-200 px-2 py-1 text-[8px] font-bold text-slate-500 uppercase">Ad</div>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold mb-2">Publicité</span>
-                  <div className="w-full h-px bg-slate-200 mb-4" />
-                  <div className="text-slate-400 font-bold text-lg mb-2">Annonce Google</div>
-                  <p className="text-xs text-slate-400 mb-4">Découvrez nos offres exclusives</p>
-                  <button className="bg-blue-500 text-white px-6 py-2 rounded-full text-[10px] font-bold">En savoir plus</button>
-                </div>
+
               </section>
 
               <EventSection 
@@ -4094,13 +4092,19 @@ export default function App() {
                                <Award size={48} className="mx-auto text-amber-500" />
                                <h4 className="text-2xl font-black italic tracking-tighter">CONTENU RÉSERVÉ AUX MEMBRES</h4>
                                <p className="text-slate-400 text-sm max-w-xs mx-auto">Devenez membre Premium pour lire la suite de cet article exclusif et nos analyses approfondies.</p>
-                               <button 
-                                 onClick={() => setShowPremiumModal(true)}
-                                 className="px-10 py-4 bg-primary text-white rounded-2xl font-black shadow-lg shadow-primary/20 hover:scale-105 transition-transform"
-                               >
-                                 S'ABONNER POUR LIRE LA SUITE
-                               </button>
-                               <div className="pt-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Akwaba Premium • {siteSettings.premiumPrice} XOF / mois</div>
+                               {siteSettings.isPremiumActive && Object.values(getConfiguredPaymentMethods(siteSettings)).some(Boolean) ? (
+                                 <>
+                                   <button
+                                     onClick={() => setShowPremiumModal(true)}
+                                     className="px-10 py-4 bg-primary text-white rounded-2xl font-black shadow-lg shadow-primary/20 hover:scale-105 transition-transform"
+                                   >
+                                     S'ABONNER POUR LIRE LA SUITE
+                                   </button>
+                                   <div className="pt-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Akwaba Premium • {siteSettings.premiumPrice} XOF / mois</div>
+                                 </>
+                               ) : (
+                                 <p className="text-sm text-slate-300">Les abonnements Premium ne sont pas encore disponibles. Aucun paiement ne sera demandé.</p>
+                               )}
                             </div>
                           </div>
                         );
@@ -4639,9 +4643,9 @@ export default function App() {
                   <div className="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
                     <Heart size={40} fill="currentColor" />
                   </div>
-                  <h2 className="text-3xl font-black">Merci pour votre générosité !</h2>
+                  <h2 className="text-3xl font-black">Votre soutien est en attente de confirmation</h2>
                   <p className="text-slate-600 max-w-md mx-auto">
-                    Votre don de <span className="font-bold text-slate-900">{selectedAmount} F</span> a été reçu avec succès. Vous recevrez un reçu par email sous peu.
+                    Votre intention de don de <span className="font-bold text-slate-900">{selectedAmount} F</span> a été enregistrée. Le paiement ne sera considéré comme reçu qu'après confirmation par le prestataire.
                   </p>
                   <button 
                     onClick={() => { setDonationSuccess(false); goHome(); }}
@@ -4693,7 +4697,7 @@ export default function App() {
                     <div className="space-y-4">
                       <h4 className="font-bold text-sm font-display uppercase tracking-widest text-[10px] text-slate-400">Mode de paiement sécurisé</h4>
                       <div className="flex flex-wrap gap-4">
-                        {Object.entries(siteSettings.activePaymentMethods || {}).filter(([_, active]) => active).map(([method]) => (
+                        {Object.entries(getConfiguredPaymentMethods(siteSettings)).filter(([_, active]) => active).map(([method]) => (
                           <button 
                             key={method}
                             onClick={() => setSelectedPayment(method)}
@@ -4711,25 +4715,34 @@ export default function App() {
                       </div>
                     </div>
 
-                    <button 
-                      onClick={() => {
-                        const amountVal = parseInt(selectedAmount) || 0;
-                        const payLink = siteSettings.paymentLinks?.[selectedPayment];
-                        
-                        // Record transaction in DB
-                        SupabaseService.recordTransaction(
-                          currentUser?.uid || 'anonymous',
-                          currentUser?.email || 'visiteur@anonyme.com',
-                          amountVal,
-                          selectedPayment,
-                          'donation',
-                          'success' // We assume success if no payLink, or pending if redirect
-                        );
+                    <button
+                      onClick={async () => {
+                        const amountVal = Number(selectedAmount);
+                        if (!Number.isFinite(amountVal) || amountVal <= 0) {
+                          window.alert('Veuillez saisir un montant de don valide.');
+                          return;
+                        }
 
-                        if (payLink) {
+                        const payLink = siteSettings.paymentLinks?.[selectedPayment as keyof NonNullable<SiteSettings['paymentLinks']>];
+                        if (!getConfiguredPaymentMethods(siteSettings)[selectedPayment] || !payLink || !/^https:\/\//i.test(payLink.trim())) {
+                          window.alert("Ce moyen de paiement n'est pas configuré avec un lien de paiement sécurisé. Aucun paiement n'a été enregistré ni confirmé.");
+                          return;
+                        }
+
+                        try {
+                          // A redirect is not proof of payment. Keep the attempt pending.
+                          await SupabaseService.recordTransaction(
+                            currentUser?.uid || 'anonymous',
+                            currentUser?.email || 'visiteur@anonyme.com',
+                            amountVal,
+                            selectedPayment,
+                            'donation',
+                            'pending'
+                          );
                           window.location.href = payLink;
-                        } else {
-                          setDonationSuccess(true);
+                        } catch (error) {
+                          console.error('Donation attempt could not be recorded:', error);
+                          window.alert("Impossible d'initialiser le don. Aucun paiement n'a été confirmé.");
                         }
                       }}
                       className="w-full bg-slate-900 text-white py-6 rounded-3xl font-black text-lg shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3"
@@ -4749,7 +4762,7 @@ export default function App() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.4 }}
             >
-            <WebTVView videos={adminWebTV} onVideoClick={async (v) => {
+            <WebTVView videos={adminWebTV} channelUrl={siteSettings.youtubeUrl} onVideoClick={async (v) => {
               const mockArticle: Article = {
                   id: v.id,
                   title: v.title,
@@ -4784,7 +4797,7 @@ export default function App() {
               <h2 className="text-4xl font-black">À propos d'Akwaba Info</h2>
               <div className="markdown-body space-y-6">
                 <ReactMarkdown>
-                  {siteSettings.aboutText || "Akwaba Info est votre source de référence pour l'actualité en Afrique et dans le monde."}
+                  {siteSettings.aboutText || "## Notre mission\n\nAkwaba Info est un média numérique indépendant consacré à l'actualité de la Côte d'Ivoire, de l'Afrique et du monde. Notre ambition est de rendre l'information accessible, compréhensible et utile, en privilégiant les faits vérifiables, la pluralité des sources et la mise en contexte.\n\n## Nos engagements éditoriaux\n\n- **Vérifier** les informations avant publication et distinguer les faits établis des éléments encore incertains.\n- **Contextualiser** les événements pour éclairer leurs causes, leurs conséquences et leurs enjeux.\n- **Diversifier** les sujets : politique, économie, société, culture, histoire, sciences, environnement et sport.\n- **Corriger** de manière visible toute erreur significative portée à notre connaissance.\n- **Identifier** les contenus sponsorisés et préserver l'indépendance du travail rédactionnel.\n\n## Notre ligne\n\nAkwaba Info privilégie une information rigoureuse, pluraliste et non sensationnaliste. Les contenus d'opinion, les analyses et les faits d'actualité doivent être clairement distingués. Les images et vidéos provenant de tiers sont attribuées à leurs auteurs ou diffuseurs lorsque cette information est disponible.\n\n## Nous contacter\n\nLes lecteurs peuvent transmettre une question, une proposition de sujet ou un signalement à la rédaction depuis la rubrique Contact."}
                 </ReactMarkdown>
               </div>
             </motion.div>
@@ -5201,7 +5214,7 @@ Dernière mise à jour : Avril 2026
               onClose={() => setShowPremiumModal(false)}
               onUpgrade={handleUpgradePremium}
               price={siteSettings.premiumPrice}
-              activeMethods={siteSettings.activePaymentMethods}
+              activeMethods={getConfiguredPaymentMethods(siteSettings)}
               settings={siteSettings}
             />
           )}
@@ -5492,7 +5505,7 @@ const PremiumModal = ({ onClose, onUpgrade, price, activeMethods, settings }: {
                       <ArrowRight size={20} className="group-hover:translate-x-2 transition-transform" />
                     </button>
                     <div className="flex items-center justify-center gap-2 text-[10px] text-slate-400 font-bold italic">
-                       <Shield size={12} /> Transaction 100% sécurisée
+                       <Shield size={12} /> Paiement traité par le prestataire ; accès après vérification
                     </div>
                   </div>
                 </>

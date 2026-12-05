@@ -1,4 +1,5 @@
 ---
+status: "draft"
 title: "ZLECAf : Un an après, quel bilan pour le commerce intra-africain ?"
 date: "2026-04-12"
 category: "Économie"

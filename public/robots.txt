@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://akwaba-infos.fr/sitemap.xml
