@@ -35,6 +35,8 @@ Ne pas garantir de revenus : ils dépendent du trafic réel, de sa géographie, 
   - https://addexion.com/publishers
   - https://addexion.com/
 
+**Point contractuel important sur Addexion :** sa page promotionnelle affiche une offre 80/20 limitée aux inscriptions jusqu'au 30 novembre 2026, tandis que ses CGU publiques décrivent une commission susceptible d'évoluer et ses FAQ évoquent un taux standard de 60 à 70 % pour l'éditeur. Ne pas budgéter 80 % sans confirmation écrite dans le contrat ou le tableau de bord du compte. Les CGV publiques indiquent le droit béninois et un délai de retrait pouvant dépendre de la validation des gains. Sources : https://addexion.com/conditions-generales ; https://addexion.com/conditions-generales-de-vente ; https://addexion.com/faq
+
 ### SenAds
 - Régie se présentant comme orientée vers les audiences africaines et les paiements en FCFA.
 - La page annonce une rémunération éditeur de 70 % et l'absence de minimum de trafic à l'inscription.
