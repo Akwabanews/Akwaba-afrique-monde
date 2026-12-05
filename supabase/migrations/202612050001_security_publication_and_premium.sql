@@ -15,7 +15,7 @@ FOR SELECT
 TO anon, authenticated
 USING (
   status = 'published'
-  AND (scheduledAt IS NULL OR scheduledAt <= now())
+  AND (scheduledat IS NULL OR scheduledat <= now())
 );
 
 -- Les utilisateurs peuvent conserver l'édition de leurs champs de profil ordinaires,
@@ -29,10 +29,10 @@ AS $$
 BEGIN
   IF COALESCE(auth.jwt() ->> 'email', '') <> 'akwabanewsinfo@gmail.com' THEN
     IF NEW.role IS DISTINCT FROM OLD.role
-       OR NEW."isPremium" IS DISTINCT FROM OLD."isPremium"
-       OR NEW."premiumSince" IS DISTINCT FROM OLD."premiumSince"
-       OR NEW."premiumUntil" IS DISTINCT FROM OLD."premiumUntil"
-       OR NEW."paymentMethod" IS DISTINCT FROM OLD."paymentMethod"
+       OR NEW.ispremium IS DISTINCT FROM OLD."isPremium"
+       OR NEW.premiumsince IS DISTINCT FROM OLD."premiumSince"
+       OR NEW.premiumuntil IS DISTINCT FROM OLD."premiumUntil"
+       OR NEW.paymentmethod IS DISTINCT FROM OLD."paymentMethod"
        OR NEW.points IS DISTINCT FROM OLD.points
        OR NEW.history IS DISTINCT FROM OLD.history THEN
       RAISE EXCEPTION 'Modification de champs réservés au serveur ou à l’administration';
