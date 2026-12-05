@@ -789,14 +789,8 @@ const EventDetailView = ({ event, onBack }: { event: Event, onBack: () => void }
   );
 };
 
-const GoogleAd = ({ className, label = "Annonce Google" }: { className?: string, label?: string }) => (
-  <div className={cn("bg-slate-100 border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center relative overflow-hidden group min-h-[100px]", className)}>
-    <div className="absolute top-0 right-0 bg-slate-200 px-2 py-0.5 text-[8px] font-bold text-slate-500 uppercase">Ad</div>
-    <span className="text-[9px] text-slate-400 uppercase font-bold mb-1">{label}</span>
-    <div className="w-12 h-px bg-slate-200 mb-2" />
-    <div className="text-slate-300 font-bold text-sm">Espace Publicitaire</div>
-  </div>
-);
+// No fake ad placeholders: real provider tags will be rendered only after configuration.
+const GoogleAd = (_props: { className?: string, label?: string }) => null;
 
 const SkeletonArticleCard = () => (
   <div className="bg-white rounded-[40px] p-6 space-y-4 shadow-sm border border-slate-100 animate-pulse">
@@ -2004,16 +1998,18 @@ export default function App() {
     donationAmounts: [5000, 10000, 25000],
     donationPaymentMethods: ['PayPal', 'Orange Money', 'Wave', 'MTN', 'Moov', 'Stripe', 'Flutterwave'],
     premiumPrice: 5000,
-    isDonationActive: true,
-    isPremiumActive: true,
+    // Payment features stay disabled until a real provider/account is configured.
+    isDonationActive: false,
+    isPremiumActive: false,
     activePaymentMethods: {
-      paypal: true,
+      paypal: false,
       stripe: false,
       flutterwave: false,
-      orangeMoney: true,
-      mtn: true,
+      orangeMoney: false,
+      mtn: false,
       moov: false,
-      wave: true
+      wave: false,
+      revolut: false
     },
     paymentLinks: {
       paypal: "",
@@ -3883,14 +3879,7 @@ export default function App() {
                     </button>
                   </form>
                 </div>
-                <div className="bg-slate-100 border border-slate-200 rounded-3xl p-8 flex flex-col items-center justify-center text-center relative overflow-hidden group">
-                  <div className="absolute top-0 right-0 bg-slate-200 px-2 py-1 text-[8px] font-bold text-slate-500 uppercase">Ad</div>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold mb-2">Publicité</span>
-                  <div className="w-full h-px bg-slate-200 mb-4" />
-                  <div className="text-slate-400 font-bold text-lg mb-2">Annonce Google</div>
-                  <p className="text-xs text-slate-400 mb-4">Découvrez nos offres exclusives</p>
-                  <button className="bg-blue-500 text-white px-6 py-2 rounded-full text-[10px] font-bold">En savoir plus</button>
-                </div>
+
               </section>
 
               <EventSection 
