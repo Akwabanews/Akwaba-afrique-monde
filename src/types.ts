@@ -160,6 +160,7 @@ export interface SiteSettings {
     mtn?: boolean;
     moov?: boolean;
     wave?: boolean;
+    revolut?: boolean;
   };
   paymentLinks?: {
     paypal?: string;
@@ -169,6 +170,7 @@ export interface SiteSettings {
     mtn?: string;
     moov?: string;
     wave?: string;
+    revolut?: string;
   };
   premiumDurationMonths?: number;
   paypalId?: string;
