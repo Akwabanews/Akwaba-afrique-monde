@@ -792,6 +792,15 @@ const EventDetailView = ({ event, onBack }: { event: Event, onBack: () => void }
 // No fake ad placeholders: real provider tags will be rendered only after configuration.
 const GoogleAd = (_props: { className?: string, label?: string }) => null;
 
+const getConfiguredPaymentMethods = (settings: SiteSettings): Record<string, boolean> => {
+  const configured: Record<string, boolean> = {};
+  Object.entries(settings.activePaymentMethods || {}).forEach(([method, enabled]) => {
+    const link = settings.paymentLinks?.[method as keyof NonNullable<SiteSettings['paymentLinks']>];
+    configured[method] = Boolean(enabled && typeof link === 'string' && /^https:\/\//i.test(link.trim()));
+  });
+  return configured;
+};
+
 const SkeletonArticleCard = () => (
   <div className="bg-white rounded-[40px] p-6 space-y-4 shadow-sm border border-slate-100 animate-pulse">
     <div className="w-full aspect-[16/10] bg-slate-100 rounded-3xl" />
@@ -2636,23 +2645,30 @@ export default function App() {
       handleUserLogin();
       return;
     }
-    
-    // Check for custom payment link
-    const payLink = siteSettings.paymentLinks?.[method];
-    if (payLink) {
-       setActiveNotification({ message: "Redirection vers le portail de paiement...", type: 'info' });
-       setTimeout(() => {
-         window.location.href = payLink;
-       }, 1500);
-       return;
+
+    const configuredMethods = getConfiguredPaymentMethods(siteSettings);
+    const payLink = siteSettings.paymentLinks?.[method as keyof NonNullable<SiteSettings['paymentLinks']>];
+    if (!configuredMethods[method] || !payLink || !/^https:\/\//i.test(payLink.trim())) {
+      setActiveNotification({ message: "Ce moyen de paiement n'est pas encore configuré. Aucun abonnement n'a été créé.", type: 'urgent' });
+      return;
     }
 
-    // For manual methods or methods without link, we just show instructions in the modal
-    // We do NOT call upgradeToPremium here anymore.
-    setActiveNotification({ 
-      message: "Veuillez effectuer le paiement via " + method + " pour activer votre abonnement.", 
-      type: 'info' 
-    });
+    try {
+      // Create a pending record before leaving the site. The redirect never activates Premium.
+      await SupabaseService.recordTransaction(
+        currentUser.uid,
+        currentUser.email || '',
+        Number(siteSettings.premiumPrice || 0),
+        method,
+        'subscription',
+        'pending'
+      );
+      setActiveNotification({ message: "Demande enregistrée. Redirection vers le prestataire ; l'abonnement sera activé après confirmation serveur du paiement.", type: 'info' });
+      window.location.assign(payLink);
+    } catch (error) {
+      console.error("Subscription initialization failed:", error);
+      setActiveNotification({ message: "Impossible d'initialiser l'abonnement. Aucun paiement n'a été confirmé.", type: 'urgent' });
+    }
   };
 
   const handleBookmarkArticle = async (articleId: string) => {
@@ -4670,7 +4686,7 @@ export default function App() {
                     <div className="space-y-4">
                       <h4 className="font-bold text-sm font-display uppercase tracking-widest text-[10px] text-slate-400">Mode de paiement sécurisé</h4>
                       <div className="flex flex-wrap gap-4">
-                        {Object.entries(siteSettings.activePaymentMethods || {}).filter(([_, active]) => active).map(([method]) => (
+                        {Object.entries(getConfiguredPaymentMethods(siteSettings)).filter(([_, active]) => active).map(([method]) => (
                           <button 
                             key={method}
                             onClick={() => setSelectedPayment(method)}
@@ -4696,9 +4712,9 @@ export default function App() {
                           return;
                         }
 
-                        const payLink = siteSettings.paymentLinks?.[selectedPayment];
-                        if (!payLink) {
-                          window.alert("Ce moyen de paiement n'est pas encore configuré. Aucun paiement n'a été enregistré ni confirmé.");
+                        const payLink = siteSettings.paymentLinks?.[selectedPayment as keyof NonNullable<SiteSettings['paymentLinks']>];
+                        if (!getConfiguredPaymentMethods(siteSettings)[selectedPayment] || !payLink || !/^https:\/\//i.test(payLink.trim())) {
+                          window.alert("Ce moyen de paiement n'est pas configuré avec un lien de paiement sécurisé. Aucun paiement n'a été enregistré ni confirmé.");
                           return;
                         }
 
@@ -5187,7 +5203,7 @@ Dernière mise à jour : Avril 2026
               onClose={() => setShowPremiumModal(false)}
               onUpgrade={handleUpgradePremium}
               price={siteSettings.premiumPrice}
-              activeMethods={siteSettings.activePaymentMethods}
+              activeMethods={getConfiguredPaymentMethods(siteSettings)}
               settings={siteSettings}
             />
           )}
