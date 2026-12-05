@@ -128,11 +128,15 @@ export interface SiteSettings {
   phone: string;
   address: string;
   facebookUrl?: string;
+  facebookNewsUrls?: string[];
+  facebookSportUrl?: string;
   twitterUrl?: string;
   instagramUrl?: string;
   tiktokUrl?: string;
   linkedinUrl?: string;
   youtubeUrl?: string;
+  youtubeChannels?: string[];
+  historyTopics?: string[];
   // Ads
   adSlotHeader?: string;
   adSlotSidebar?: string;
