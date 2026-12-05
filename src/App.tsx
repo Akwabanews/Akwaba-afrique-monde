@@ -2321,42 +2321,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // Check for payment success redirection (e.g. ?payment_success=true&method=PayPal)
-    if (!isAuthChecked || !currentUser) return;
-
+    // A browser redirect or query parameter is never proof of payment.
+    // Premium access must only be granted by a verified server-side provider webhook.
     const params = new URLSearchParams(window.location.search);
     if (params.get('payment_success') === 'true') {
-      const method = params.get('method') || 'unknown';
-      const amount = parseInt(params.get('amount') || '0') || siteSettings.premiumPrice;
-
-      SupabaseService.upgradeToPremium(currentUser.uid, method, siteSettings.premiumDurationMonths || 1)
-        .then(() => {
-          // Record the transaction for history
-          SupabaseService.recordTransaction(
-            currentUser.uid, 
-            currentUser.email, 
-            amount, 
-            method, 
-            'subscription', 
-            'success'
-          );
-          
-          SupabaseService.getUserProfile(currentUser.uid).then(profile => {
-            setCurrentUser(prev => prev ? { 
-              ...prev, 
-              isPremium: true,
-              premiumUntil: profile?.premiumUntil 
-            } : null);
-            setActiveNotification({ message: "Paiement confirmé ! Bienvenue dans le Club Premium.", type: 'success' });
-            // Cleanup URL
-            window.history.replaceState({}, '', window.location.pathname);
-          });
-        }).catch(err => {
-          console.error("Payment confirmation error:", err);
-          setActiveNotification({ message: "Erreur lors de la confirmation du paiement.", type: 'urgent' });
-        });
+      params.delete('payment_success');
+      params.delete('method');
+      params.delete('amount');
+      const query = params.toString();
+      const cleanUrl = window.location.pathname + (query ? `?${query}` : '') + window.location.hash;
+      window.history.replaceState({}, '', cleanUrl);
+      setActiveNotification({
+        message: "Votre retour de paiement a été reçu. L'activation interviendra après vérification sécurisée de la transaction.",
+        type: 'info'
+      });
     }
-  }, [isAuthChecked, currentUser, siteSettings]);
+  }, []);
 
   const handleAdminLogin = async () => {
     try {
