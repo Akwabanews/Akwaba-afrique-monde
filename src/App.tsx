@@ -1172,14 +1172,20 @@ const PollCard = ({ poll, onVote, hasVoted }: { poll: Poll, onVote: (optionId: s
   );
 };
 
-const WebTVView = ({ videos, onVideoClick }: { videos: WebTV[], onVideoClick: (v: WebTV) => void }) => {
+const WebTVView = ({ videos, onVideoClick, channelUrl }: { videos: WebTV[], onVideoClick: (v: WebTV) => void, channelUrl?: string }) => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-12 space-y-12">
       <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-slate-100 pb-10">
         <div>
           <h2 className="text-5xl font-display font-black tracking-tighter italic">WEB <span className="text-secondary">TV</span></h2>
           <p className="text-slate-500 font-medium">L'actualité décryptée en images et en vidéos.</p>
+          <p className="text-sm text-slate-500 max-w-2xl mt-3">Reportages, archives, entretiens et analyses vidéo. Chaque vidéo sélectionnée doit être contextualisée et reliée à une source ou à un sujet éditorial.</p>
         </div>
+        {channelUrl && (
+          <a href={channelUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-white font-bold shadow-lg hover:bg-red-700 transition-colors">
+            <Youtube size={20} /> Voir la chaîne YouTube
+          </a>
+        )}
       </div>
 
       {videos.length > 0 ? (
@@ -1223,7 +1229,9 @@ const WebTVView = ({ videos, onVideoClick }: { videos: WebTV[], onVideoClick: (v
         <div className="text-center py-20 bg-slate-50 rounded-[40px] border-2 border-dotted border-slate-200">
            <div className="flex flex-col items-center gap-4 opacity-50">
             <MonitorOff size={64} className="text-slate-300" />
-            <p className="font-black text-slate-400 uppercase tracking-widest">Aucune vidéo disponible pour le moment</p>
+            <p className="font-black text-slate-700 uppercase tracking-widest">La rédaction prépare sa sélection vidéo</p>
+            <p className="text-sm text-slate-500 max-w-xl text-center">Cette rubrique accueillera des vidéos publiques de sources identifiées, accompagnées d'un titre, d'une date, d'un résumé et d'un lien vers leur publication d'origine. Aucune vidéo ne sera intégrée sans vérification de sa pertinence et de ses droits d'utilisation.</p>
+            {channelUrl && <a href={channelUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-3 text-white font-bold"><Youtube size={18} /> Retrouver Akwaba Info sur YouTube</a>}
           </div>
         </div>
       )}
@@ -4758,7 +4766,7 @@ export default function App() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.4 }}
             >
-            <WebTVView videos={adminWebTV} onVideoClick={async (v) => {
+            <WebTVView videos={adminWebTV} channelUrl={siteSettings.youtubeUrl} onVideoClick={async (v) => {
               const mockArticle: Article = {
                   id: v.id,
                   title: v.title,
@@ -4793,7 +4801,7 @@ export default function App() {
               <h2 className="text-4xl font-black">À propos d'Akwaba Info</h2>
               <div className="markdown-body space-y-6">
                 <ReactMarkdown>
-                  {siteSettings.aboutText || "Akwaba Info est votre source de référence pour l'actualité en Afrique et dans le monde."}
+                  {siteSettings.aboutText || "## Notre mission\n\nAkwaba Info est un média numérique indépendant consacré à l'actualité de la Côte d'Ivoire, de l'Afrique et du monde. Notre ambition est de rendre l'information accessible, compréhensible et utile, en privilégiant les faits vérifiables, la pluralité des sources et la mise en contexte.\n\n## Nos engagements éditoriaux\n\n- **Vérifier** les informations avant publication et distinguer les faits établis des éléments encore incertains.\n- **Contextualiser** les événements pour éclairer leurs causes, leurs conséquences et leurs enjeux.\n- **Diversifier** les sujets : politique, économie, société, culture, histoire, sciences, environnement et sport.\n- **Corriger** de manière visible toute erreur significative portée à notre connaissance.\n- **Identifier** les contenus sponsorisés et préserver l'indépendance du travail rédactionnel.\n\n## Notre ligne\n\nAkwaba Info privilégie une information rigoureuse, pluraliste et non sensationnaliste. Les contenus d'opinion, les analyses et les faits d'actualité doivent être clairement distingués. Les images et vidéos provenant de tiers sont attribuées à leurs auteurs ou diffuseurs lorsque cette information est disponible.\n\n## Nous contacter\n\nLes lecteurs peuvent transmettre une question, une proposition de sujet ou un signalement à la rédaction depuis la rubrique Contact."}
                 </ReactMarkdown>
               </div>
             </motion.div>
