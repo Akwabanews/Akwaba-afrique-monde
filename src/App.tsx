@@ -2002,7 +2002,7 @@ export default function App() {
     maintenanceMode: false,
     urgentBannerActive: false,
     urgentBannerText: "",
-    flashNews: "Côte d'Ivoire : Lancement d'un nouveau programme de soutien aux startups technologiques à Abidjan.;Économie : La ZLECAf annonce une progression record des échanges intra-africains pour le premier trimestre.;Sport : Les préparatifs de la prochaine CAN avancent à grands pas, inspection des stades terminée.;Culture : Le festival des musiques urbaines d'Anoumabo (FEMUA) dévoile sa programmation internationale.;Monde : Sommet extraordinaire de l'Union Africaine sur la sécurité alimentaire prévu le mois prochain.",
+    flashNews: "",
     // Donations & Premium
     donationAmounts: [5000, 10000, 25000],
     donationPaymentMethods: ['PayPal', 'Orange Money', 'Wave', 'MTN', 'Moov', 'Stripe', 'Flutterwave'],
@@ -2297,7 +2297,17 @@ export default function App() {
           SupabaseService.getLiveBlogs().catch(() => [])
         ]);
         
-        if (cloudArticles && cloudArticles.length > 0) setAdminArticles(cloudArticles);
+        if (cloudArticles && cloudArticles.length > 0) {
+          // Keep repository-backed editorial files visible alongside database articles.
+          // The database version wins when the slug already exists.
+          const cloudSlugs = new Set(cloudArticles.map(article => article.slug).filter(Boolean));
+          const localEditorial = MOCK_ARTICLES.filter(article => !cloudSlugs.has(article.slug));
+          setAdminArticles([...cloudArticles, ...localEditorial].sort(
+            (left, right) => new Date(right.date).getTime() - new Date(left.date).getTime()
+          ));
+        } else if (MOCK_ARTICLES.length > 0) {
+          setAdminArticles(MOCK_ARTICLES);
+        }
         if (cloudEvents && cloudEvents.length > 0) setAdminEvents(cloudEvents);
         if (cloudSettings) setSiteSettings(cloudSettings);
         if (cloudComments) setAllComments(cloudComments);
@@ -4087,13 +4097,19 @@ export default function App() {
                                <Award size={48} className="mx-auto text-amber-500" />
                                <h4 className="text-2xl font-black italic tracking-tighter">CONTENU RÉSERVÉ AUX MEMBRES</h4>
                                <p className="text-slate-400 text-sm max-w-xs mx-auto">Devenez membre Premium pour lire la suite de cet article exclusif et nos analyses approfondies.</p>
-                               <button 
-                                 onClick={() => setShowPremiumModal(true)}
-                                 className="px-10 py-4 bg-primary text-white rounded-2xl font-black shadow-lg shadow-primary/20 hover:scale-105 transition-transform"
-                               >
-                                 S'ABONNER POUR LIRE LA SUITE
-                               </button>
-                               <div className="pt-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Akwaba Premium • {siteSettings.premiumPrice} XOF / mois</div>
+                               {siteSettings.isPremiumActive && Object.values(getConfiguredPaymentMethods(siteSettings)).some(Boolean) ? (
+                                 <>
+                                   <button
+                                     onClick={() => setShowPremiumModal(true)}
+                                     className="px-10 py-4 bg-primary text-white rounded-2xl font-black shadow-lg shadow-primary/20 hover:scale-105 transition-transform"
+                                   >
+                                     S'ABONNER POUR LIRE LA SUITE
+                                   </button>
+                                   <div className="pt-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Akwaba Premium • {siteSettings.premiumPrice} XOF / mois</div>
+                                 </>
+                               ) : (
+                                 <p className="text-sm text-slate-300">Les abonnements Premium ne sont pas encore disponibles. Aucun paiement ne sera demandé.</p>
+                               )}
                             </div>
                           </div>
                         );
@@ -5494,7 +5510,7 @@ const PremiumModal = ({ onClose, onUpgrade, price, activeMethods, settings }: {
                       <ArrowRight size={20} className="group-hover:translate-x-2 transition-transform" />
                     </button>
                     <div className="flex items-center justify-center gap-2 text-[10px] text-slate-400 font-bold italic">
-                       <Shield size={12} /> Transaction 100% sécurisée
+                       <Shield size={12} /> Paiement traité par le prestataire ; accès après vérification
                     </div>
                   </div>
                 </>
