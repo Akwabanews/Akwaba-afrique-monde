@@ -1,4 +1,5 @@
 ---
+status: "draft"
 title: "L'essor fulgurant de la Tech en Afrique de l'Ouest : Abidjan et Lagos en tête"
 date: "2026-04-13"
 category: "Tech"
