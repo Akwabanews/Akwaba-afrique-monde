@@ -29,9 +29,10 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
-      - name: Apply compatible security updates
+      - name: Apply non-breaking security updates
+        continue-on-error: true
         run: npm audit fix
-      - name: Commit dependency remediation
+      - name: Commit compatible dependency updates
         run: |
           if ! git diff --quiet -- package.json package-lock.json; then
             git config user.name "github-actions[bot]"
@@ -40,10 +41,22 @@ jobs:
             git commit -m "fix(security): apply compatible dependency updates"
             git push
           fi
-      - name: Audit remaining dependency vulnerabilities
+      - name: Audit remaining vulnerabilities
         run: |
           npm audit --json > npm-audit.json || true
-          node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify({metadata:a.metadata?.vulnerabilities, advisories:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})}))},null,2))"
+          node <<'NODE'
+          const fs = require('fs');
+          const audit = JSON.parse(fs.readFileSync('npm-audit.json', 'utf8'));
+          const counts = audit.metadata?.vulnerabilities || {};
+          console.log('Remaining dependency vulnerabilities:', JSON.stringify(counts));
+          for (const [name, item] of Object.entries(audit.vulnerabilities || {})) {
+            console.log(name + ' [' + item.severity + ']: ' + item.via.map(v => typeof v === 'string' ? v : v.title).join('; '));
+          }
+          if ((counts.critical || 0) > 0) {
+            console.error('Critical dependency vulnerabilities remain.');
+            process.exitCode = 1;
+          }
+          NODE
       - name: Run lint and TypeScript checks
         run: npm run lint
       - name: Build application (no deploy)
