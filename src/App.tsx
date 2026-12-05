@@ -2002,7 +2002,7 @@ export default function App() {
     maintenanceMode: false,
     urgentBannerActive: false,
     urgentBannerText: "",
-    flashNews: "",
+    flashNews: "Côte d’Ivoire : le gouvernement annonce le renforcement des actions en faveur des jeunes (5 décembre).;Côte d’Ivoire–Bénin : échanges d’expériences autour de la coopération agricole.;Daoukro : des infrastructures hospitalières modernisées et un plateau technique renforcé.;Côte d’Ivoire : 341 accidents de la circulation recensés du 1er au 3 décembre ; les autorités appellent à la prudence.;Ligue des champions de la CAF : le Zamalek s’impose 1-0 face au MC Alger (résultat rapporté le 5 décembre).",
     // Donations & Premium
     donationAmounts: [5000, 10000, 25000],
     donationPaymentMethods: ['PayPal', 'Orange Money', 'Wave', 'MTN', 'Moov', 'Stripe', 'Flutterwave'],
@@ -3242,15 +3242,10 @@ export default function App() {
     restDelta: 0.001
   });
 
-  const FLASH_NEWS = siteSettings.flashNews 
-    ? siteSettings.flashNews.split(';').filter(n => n.trim().length > 0)
-    : [
-        "Côte d'Ivoire : Lancement d'un nouveau programme de soutien aux startups technologiques à Abidjan.",
-        "Économie : La ZLECAf annonce une progression record des échanges intra-africains pour le premier trimestre.",
-        "Sport : Les préparatifs de la prochaine CAN avancent à grands pas, inspection des stades terminée.",
-        "Culture : Le festival des musiques urbaines d'Anoumabo (FEMUA) dévoile sa programmation internationale.",
-        "Monde : Sommet extraordinaire de l'Union Africaine sur la sécurité alimentaire prévu le mois prochain."
-      ];
+  const FLASH_NEWS = (siteSettings.flashNews || '')
+    .split(';')
+    .map(item => item.trim())
+    .filter(Boolean);
 
   const trendingArticles = [...adminArticles]
     .filter(article => {
