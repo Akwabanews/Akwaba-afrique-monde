@@ -7,7 +7,7 @@ Production : hors périmètre ; aucune fusion, migration ou publication réelle.
 
 ## Règle éditoriale confirmée
 
-Publication automatique uniquement pour les sujets ordinaires à faible risque, vérifiables et suffisamment sourcés. Mise en attente humaine obligatoire pour les sujets sensibles, incertains, controversés ou à conséquences graves. Blocage des contenus diffamatoires, trompeurs, discriminatoires, non sourcés ou portant atteinte à la vie privée. L'IA classe et propose, elle ne prouve pas la véracité. Aucun quota ne justifie une publication insuffisamment vérifiée.
+Toute publication, programmation ou transmission externe exige une validation explicite de Mohamed Lamine Diakité, y compris pour les sujets ordinaires. La vérification des faits et des droits des médias est nécessaire mais ne remplace pas cette validation. Aucun quota ne justifie une publication insuffisamment vérifiée.
 
 ## Constats du dépôt
 
@@ -26,7 +26,7 @@ Publication automatique uniquement pour les sujets ordinaires à faible risque, 
 2. Normalisation : URL canonique, éditeur, date, titre et empreinte de déduplication.
 3. Vérification : liens conservés, corroboration multi-source pour les faits non triviaux.
 4. Rédaction originale avec sources visibles, date, auteur et historique des corrections.
-5. Classification : auto-éligible / revue humaine / bloqué.
+5. Classification : prêt pour validation / à vérifier / bloqué.
 6. Publication côté serveur uniquement, contrôle des droits, idempotence et journal d'audit.
 7. Distribution Facebook/YouTube uniquement avec autorisations API valides et suivi des identifiants de publication.
 8. Alerte après confirmation serveur uniquement, avec titre, URL, date et canal.
@@ -41,7 +41,7 @@ Publication automatique uniquement pour les sujets ordinaires à faible risque, 
 - Corriger toutes les erreurs ; ne pas masquer les erreurs TypeScript.
 
 ### Éditorial
-- Actualité culturelle locale sourcée et non polémique : candidate à l'auto-publication.
+- Actualité culturelle locale sourcée et non polémique : candidate à la validation humaine.
 - Annonce institutionnelle : vérifier la source primaire et la date.
 - Accusation visant une personne : revue humaine.
 - Élections, conflit, crise sanitaire, catastrophe : revue humaine.

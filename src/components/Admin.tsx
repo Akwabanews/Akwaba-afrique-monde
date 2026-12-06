@@ -777,32 +777,6 @@ export const AdminDashboard = ({
                 </div>
               </div>
 
-              {/* Import Demo Data */}
-              <div className="bg-orange-50 rounded-3xl border border-orange-100 p-8 space-y-4">
-                <h3 className="text-xl font-black flex items-center gap-2 text-orange-700"><AlertTriangle size={20} /> Zone de récupération</h3>
-                <p className="text-sm text-orange-600 font-bold leading-relaxed">
-                  Si vos articles ont disparu suite à une réinitialisation de la base de données, vous pouvez importer les données de démonstration ci-dessous vers votre Cloud (Supabase).
-                </p>
-                <div className="pt-2">
-                  <button 
-                    onClick={async () => {
-                      if (confirm("Importer les articles et événements de démonstration vers Supabase ? Cela n'effacera pas vos articles existants.")) {
-                        try {
-                          await SupabaseService.importMockData(MOCK_ARTICLES, MOCK_EVENTS);
-                          alert("Données importées avec succès ! Rafraîchissez la page pour voir les changements.");
-                          window.location.reload();
-                        } catch (e: any) {
-                          alert("Erreur lors de l'import : " + e.message);
-                        }
-                      }
-                    }}
-                    className="bg-orange-600 text-white px-8 py-3 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-orange-200 hover:scale-105 transition-all"
-                  >
-                    Restaurer les données de démonstration (Cloud)
-                  </button>
-                </div>
-              </div>
-
               {/* Maintenance Mode */}
               <div className="bg-white rounded-3xl border border-slate-100 shadow-xl p-8 space-y-6">
                 <h3 className="text-xl font-black flex items-center gap-2 text-slate-700"><MonitorOff /> Mode Maintenance</h3>
@@ -2051,7 +2025,7 @@ export const AdminEditor = ({
     seoTitle: data.seoTitle || '',
     seoDescription: data.seoDescription || '',
     socialImage: data.socialImage || '',
-    status: data.status || 'published',
+    status: data.status || 'draft',
     scheduledAt: data.scheduledAt || '',
     audioUrl: data.audioUrl || '',
     gallery: data.gallery || [],
@@ -2105,6 +2079,7 @@ export const AdminEditor = ({
 
   const handleSave = async () => {
     if (!validate()) return;
+    if (formData.status === 'published' && !confirm("Confirmez-vous que Mohamed Lamine Diakité a explicitement validé ce contenu, ses sources et les droits des médias ?")) return;
     setIsSaving(true);
 
     // Auto-generate slug if missing

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: akwaba-validation-${{ github.ref }}
@@ -15,13 +15,14 @@ concurrency:
 
 jobs:
   quality:
-    name: Dependency remediation, TypeScript, lint and build
+    name: Dependency audit, TypeScript, lint and build
+    if: github.ref == 'refs/heads/feature/editorial-automation'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout test branch
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -29,18 +30,6 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
-      - name: Apply non-breaking security updates
-        continue-on-error: true
-        run: npm audit fix
-      - name: Commit compatible dependency updates
-        run: |
-          if ! git diff --quiet -- package.json package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package.json package-lock.json
-            git commit -m "fix(security): apply compatible dependency updates"
-            git push
-          fi
       - name: Audit remaining vulnerabilities
         run: |
           npm audit --json > npm-audit.json || true
@@ -59,5 +48,7 @@ jobs:
           NODE
       - name: Run lint and TypeScript checks
         run: npm run lint
+      - name: Run regression tests
+        run: npm test
       - name: Build application (no deploy)
         run: npm run build

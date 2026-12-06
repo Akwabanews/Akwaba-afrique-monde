@@ -17,12 +17,17 @@ import {
   WebTV
 } from '../types';
 
-export const supabase = createClient(
-  supabaseConfig.supabaseUrl,
-  supabaseConfig.supabaseAnonKey
-);
-
-const isPlaceholder = !supabaseConfig.supabaseUrl || supabaseConfig.supabaseUrl.includes('example.com');
+// Development and audit must never silently reuse the production database.
+const testUrl = import.meta.env.VITE_SUPABASE_URL;
+const testKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const isolated = import.meta.env.DEV && !(testUrl && testKey);
+const configuredUrl = isolated ? 'http://127.0.0.1:54321' : (testUrl || supabaseConfig.supabaseUrl);
+const configuredKey = isolated ? 'local-audit-only' : (testKey || supabaseConfig.supabaseAnonKey);
+if (Boolean(testUrl) !== Boolean(testKey)) {
+  throw new Error('VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be configured together.');
+}
+export const supabase = createClient(configuredUrl, configuredKey);
+const isPlaceholder = isolated || !configuredUrl || configuredUrl.includes('example.com');
 
 // --- Supabase Database Services ---
 
@@ -580,9 +585,10 @@ export const SupabaseService = {
 
   // Support Chat
   async sendSupportMessage(message: SupportMessage): Promise<void> {
-    if (isPlaceholder) return;
+    if (isPlaceholder) throw new Error('Service de contact non configuré.');
     const { id, ...msg } = message;
-    await supabase.from('support_messages').insert({ id, ...msg });
+    const { error } = await supabase.from('support_messages').insert({ id, ...msg });
+    if (error) throw error;
   },
 
   subscribeToSupportMessages(userId: string, callback: (messages: SupportMessage[]) => void) {
@@ -828,7 +834,7 @@ export const onAuthStateChanged = (authOrCallback: any, callback?: (user: any) =
   });
 
   const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-    actualCallback(normalizeUser(session?.user ?? null));
+    setTimeout(() => actualCallback(normalizeUser(session?.user ?? null)), 0);
   });
   
   return () => subscription.unsubscribe();

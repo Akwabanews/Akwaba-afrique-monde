@@ -24,6 +24,7 @@ export const AuthorsList: React.FC<AuthorsListProps> = ({ authors, onAuthorClick
         </div>
       </div>
 
+      {authors.length === 0 && <p className="text-slate-600">Les profils de la rédaction seront affichés après confirmation de leurs informations.</p>}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
         {authors.map((author, idx) => (
           <motion.div
