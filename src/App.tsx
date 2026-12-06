@@ -2971,6 +2971,14 @@ export default function App() {
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonical);
     document.querySelector('meta[property="og:type"]')?.setAttribute('content', article ? 'article' : 'website');
+    // Never carry an unrelated article's social image across navigation.
+    const image = article?.image ? httpsUrl(article.image.startsWith('/') ? 'https://akwaba-infos.fr' + article.image : article.image) : null;
+    for (const [property, value] of [['og:image', image?.href], ['og:image:alt', image ? article?.title : undefined]] as const) {
+      let tag = document.querySelector<HTMLMetaElement>(`meta[property="${property}"]`);
+      if (!value) { tag?.remove(); continue; }
+      if (!tag) { tag = document.createElement('meta'); tag.setAttribute('property', property); document.head.appendChild(tag); }
+      tag.content = value;
+    }
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical);
   }, [currentView, selectedArticle]);
 
@@ -3988,9 +3996,10 @@ export default function App() {
                     </div>
                   )}
                   {selectedArticle.image && (
-                    <div className="w-full rounded-3xl overflow-hidden shadow-2xl bg-slate-900/5">
+                    <div key={selectedArticle.image} className="w-full rounded-3xl overflow-hidden shadow-2xl bg-slate-900/5">
                       <img 
                         id={`article-detail-img-${selectedArticle.id}`}
+                        onError={(event) => { const wrapper = event.currentTarget.parentElement; if (wrapper) wrapper.style.display = "none"; }}
                         src={optimizeImage(selectedArticle.image, 1200)} 
                         alt={selectedArticle.title}
                         className="w-full h-auto max-h-[80vh] object-contain mx-auto block"
