@@ -24,7 +24,7 @@ Périmètre : **feature/editorial-automation**, base de départ `953be52`. Inspe
 - npm test : quatre groupes de tests pour visibilité, URL YouTube, liens sociaux/HTTPS et URL d'article sans jeton.
 - npm run lint : commande ESLint + TypeScript réussie. La configuration ESLint existante vise les règles Firebase, pas une analyse React exhaustive.
 - npm run build : compilation réussie ; avertissements gray-matter (eval) et bundle JS supérieur à 500 ko. Contrôle du bundle : ancienne alerte et son URL YouTube absentes ; texte historique existant présent.
-- npm audit : initialement 8 vulnérabilités dont 4 élevées et 0 critiques. Après retrait Firebase/GenAI : 4 dont 0 élevée, 0 critique (3 modérées, 1 faible). Nouvelle suppression d'Express inutilisé à vérifier par audit final.
+- npm audit : initialement 8 vulnérabilités dont 4 élevées et 0 critiques. Après retrait Firebase/GenAI : 4 dont 0 élevée, 0 critique (3 modérées, 1 faible). Après retrait d'Express et de dotenv inutilisés : 3 vulnérabilités (2 modérées, 1 faible, aucune élevée ni critique).
 - Test navigateur local préparé, mais non exécuté jusqu'au rendu : lanceur Chromium présent, binaire absent. Aucun test responsive ou de navigation dans le navigateur ne peut être revendiqué.
 - Tests Supabase, droits, newsletter, paiements, publication et disponibilité vidéo non exécutés ; aucun appel réel à ces services.
 
@@ -37,3 +37,6 @@ Le code SQL d'initialisation utilise plusieurs identifiants camelCase non quoté
 - URL et clé publique d'un projet Supabase de préproduction via configuration sécurisée, schéma et rôles serveur.
 - URLs officielles Facebook/YouTube et coordonnées de rédaction, identité de l'éditeur/hébergeur, modalités de dons et CMP.
 - Accord explicite pour chaque contenu ou vidéo à publier ; le workflow éditorial actuel ne donne aucune autorisation automatique de publication.
+
+## Validation distante
+Le commit de code `a2394a1faf4bb96a63d84e2350bb42fd4c483088` a été confirmé sur la branche autorisée. Le workflow de validation (sans déploiement) n°34 a terminé avec succès : https://github.com/Akwabanews/Akwaba-afrique-monde/actions/runs/47640737380.
