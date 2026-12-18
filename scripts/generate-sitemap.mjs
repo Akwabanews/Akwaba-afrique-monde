@@ -1,33 +1,50 @@
 import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join, basename } from 'node:path';
 import matter from 'gray-matter';
-
-const origin = 'https://akwaba-infos.fr/';
-export function sitemap(entries, now = Date.now()) {
-  const urls = new Set([origin]);
-  for (const { slug, status, scheduledAt } of entries) {
-    if (status !== 'published' || !slug || (scheduledAt && !(Date.parse(scheduledAt) <= now))) continue;
-    const url = new URL(origin);
-    url.searchParams.set('article', slug);
-    urls.add(url.href);
-  }
-  const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    [...urls].sort().map(url => '  <url><loc>' + escape(url) + '</loc></url>').join('\n') + '\n</urlset>\n';
-}
+import { entriesForSitemap, sitemap, newsSitemap } from './seo-sitemaps.mjs';
 
 async function scan(dir) {
-  const files = await readdir(dir, { withFileTypes: true });
   const entries = [];
-  for (const file of files) {
+  for (const file of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, file.name);
     if (file.isDirectory()) entries.push(...await scan(path));
     else if (file.name.endsWith('.md')) {
       const { data } = matter(await readFile(path, 'utf8'));
-      entries.push({ slug: basename(file.name, '.md'), status: data.status, scheduledAt: data.scheduledAt });
+      entries.push({ ...data, slug: basename(file.name, '.md') });
     }
   }
   return entries;
 }
+async function cloudEntries() {
+  const url = process.env.SEO_SUPABASE_URL;
+  const key = process.env.SEO_SUPABASE_ANON_KEY;
+  if (!url && !key) {
+    if (process.env.SEO_REQUIRE_CLOUD === '1') throw Error('Production SEO requires public Supabase configuration.');
+    console.warn('SEO: local-only sitemaps (no Supabase public configuration).');
+    return [];
+  }
+  if (!url || !key || new URL(url).protocol !== 'https:') throw Error('Invalid public Supabase SEO configuration.');
+  const endpoint = new URL('/rest/v1/articles', url);
+  endpoint.searchParams.set('select', 'slug,title,date,status,scheduledAt');
+  endpoint.searchParams.set('status', 'eq.published');
+  endpoint.searchParams.set('order', 'slug.asc');
+  const results = [];
+  for (let offset=0;;offset+=500) {
+    endpoint.searchParams.set('limit','500');
+    endpoint.searchParams.set('offset',String(offset));
+    const response = await fetch(endpoint, { headers:{ apikey:key, Authorization:'Bearer '+key }, signal:AbortSignal.timeout(20000) });
+    if (!response.ok) throw Error('SEO: public Supabase read failed (HTTP '+response.status+').');
+    const page = await response.json();
+    if (!Array.isArray(page)) throw Error('SEO: unexpected Supabase response.');
+    results.push(...page);
+    if (page.length < 500) break;
+  }
+  return results;
+}
+const entries = entriesForSitemap(await scan('src/articles'), await cloudEntries());
 await mkdir('dist', { recursive: true });
-await writeFile('dist/sitemap.xml', sitemap(await scan('src/articles')), 'utf8');
+await Promise.all([
+  writeFile('dist/sitemap.xml', sitemap(entries), 'utf8'),
+  writeFile('dist/news-sitemap.xml', newsSitemap(entries), 'utf8')
+]);
+console.log('SEO: generated sitemaps from '+entries.length+' public articles.');

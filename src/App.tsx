@@ -69,7 +69,7 @@ import { fr } from 'date-fns/locale';
 import { MOCK_ARTICLES, MOCK_EVENTS, MOCK_AUTHORS } from './constants';
 import { Article, Comment, Event, SiteSettings, Subscriber, MediaAsset, Poll, Classified, LiveBlog, AppNotification, SupportMessage, Author, WebTV } from './types';
 import { cn, optimizeImage } from './lib/utils';
-import { isPublicEntry, httpsUrl, socialUrl, approvedYoutubeId, articleUrl } from './lib/editorial';
+import { isPublicEntry, httpsUrl, socialUrl, approvedYoutubeId, articleUrl, articleSlugFromUrl } from './lib/editorial';
 import { AdminLogin, AdminDashboard, AdminEditor, ExportModal, PollEditor, LiveBlogEditor, WebTVEditor } from './components/Admin';
 import { AuthModal } from './components/AuthModal';
 import { AuthorProfile } from './components/AuthorProfile';
@@ -329,7 +329,7 @@ const ArticleCard = ({ article, onClick, variant = 'horizontal', onBookmark, isB
         <div className="absolute bottom-0 left-0 p-4 w-full">
           <Badge category={article.category}>{article.category}</Badge>
           <h2 className="text-white font-display font-bold text-xl mt-2 leading-tight line-clamp-2">
-            {article.title}
+            <a href={articleUrl('https://akwaba-infos.fr/', article.slug)} onClick={e => { if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); onClick(); } }}>{article.title}</a>
           </h2>
           <div className="flex items-center gap-3 mt-2 text-white/70 text-xs">
             <span>{safeFormatDate(article.date, 'dd MMM yyyy')}</span>
@@ -408,7 +408,7 @@ const ArticleCard = ({ article, onClick, variant = 'horizontal', onBookmark, isB
             "font-display font-bold text-slate-900 leading-snug line-clamp-2",
             variant === 'vertical' ? 'text-base' : 'text-sm'
           )}>
-            {article.title}
+            <a href={articleUrl('https://akwaba-infos.fr/', article.slug)} onClick={e => { if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); onClick(); } }}>{article.title}</a>
           </h3>
           {variant === 'vertical' && article.tags && article.tags.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
@@ -2945,7 +2945,7 @@ export default function App() {
 
   useEffect(() => {
     const restoreArticle = () => {
-      const slug = new URLSearchParams(window.location.search).get('article');
+      const slug = articleSlugFromUrl(window.location.href);
       if (!slug) {
         setSelectedArticle(null);
         setCurrentView(view => view === 'article' ? 'home' : view);
@@ -2980,12 +2980,31 @@ export default function App() {
       tag.content = value;
     }
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical);
+    const oldSchema = document.getElementById('article-schema');
+    oldSchema?.remove();
+    if (article) {
+      const schema = document.createElement('script');
+      schema.id = 'article-schema';
+      schema.type = 'application/ld+json';
+      const date = Date.parse(article.date);
+      schema.textContent = JSON.stringify({
+        '@context': 'https://schema.org', '@type': 'NewsArticle',
+        headline: article.title, description, mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+        url: canonical, inLanguage: 'fr', articleSection: article.category,
+        ...(Number.isFinite(date) ? { datePublished: article.date } : {}),
+        ...(image ? { image: [image.href] } : {}),
+        ...(article.author ? { author: { '@type': article.author.toLowerCase().includes('rédaction') || article.author.toLowerCase().includes('équipe') ? 'Organization' : 'Person', name: article.author } } : {}),
+        publisher: { '@type': 'Organization', name: 'Akwaba Info', url: 'https://akwaba-infos.fr/' }
+      });
+      document.head.appendChild(schema);
+    }
   }, [currentView, selectedArticle]);
 
   const clearArticleUrl = () => {
     const url = new URL(window.location.href);
-    if (url.searchParams.has('article')) {
+    if (articleSlugFromUrl(url.href)) {
       url.searchParams.delete('article');
+      url.pathname = '/';
       window.history.pushState({}, '', url);
     }
   };

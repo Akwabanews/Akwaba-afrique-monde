@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { articleUrl, approvedYoutubeId, httpsUrl, isPublicEntry, socialUrl, youtubeId } from '../src/lib/editorial.ts';
+import { articleSlugFromUrl, articleUrl, approvedYoutubeId, httpsUrl, isPublicEntry, socialUrl, youtubeId } from '../src/lib/editorial.ts';
 
 const now = Date.parse('2026-12-06T10:00:00Z');
 test('only explicit publication is visible, with valid schedule', () => {
@@ -31,7 +31,10 @@ test('social URLs must be non-placeholder HTTPS and host matched', () => {
 });
 test('article URL contains only article slug, no session token or prior search', () => {
   const url = articleUrl('https://example.com/?code=secret#access_token=private', 'histoire-à-lire');
-  assert.equal(new URL(url).searchParams.get('article'), 'histoire-à-lire');
+  assert.equal(articleSlugFromUrl(url), 'histoire-à-lire');
+  assert.equal(new URL(url).pathname, '/article/histoire-%C3%A0-lire');
+  assert.equal(articleSlugFromUrl('https://example.com/?article=ancien'), 'ancien');
+  assert.equal(articleSlugFromUrl('https://example.com/article/%ZZ'), null);
   assert.equal(new URL(url).searchParams.has('code'), false);
   assert.equal(new URL(url).hash, '');
 });

@@ -47,6 +47,14 @@ export function articleUrl(base: string, slug: string): string {
   const url = new URL(base);
   url.search = '';
   url.hash = '';
-  url.searchParams.set('article', slug);
+  url.pathname = '/article/' + encodeURIComponent(slug);
   return url.href;
+}
+
+/** Accept the legacy query URL and the clean public article URL. */
+export function articleSlugFromUrl(value: string): string | null {
+  const url = new URL(value);
+  const match = /^\/article\/([^/]+)\/?$/.exec(url.pathname);
+  if (match) { try { return decodeURIComponent(match[1]); } catch { return null; } }
+  return url.pathname === '/' ? url.searchParams.get('article') : null;
 }
