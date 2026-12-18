@@ -2710,25 +2710,27 @@ export default function App() {
   };
 
   const handleShareArticle = (article: Article, platform?: 'twitter' | 'facebook' | 'whatsapp') => {
-    const url = window.location.href; // In real app, this would be the specific article URL
+    const url = new URL('/', window.location.origin);
+    url.searchParams.set('article', article.id);
+    const articleUrl = url.toString();
     const text = `Découvrez cet article sur Akwaba Info : ${article.title}`;
     
     if (platform === 'twitter') {
-      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(articleUrl)}`, '_blank');
     } else if (platform === 'facebook') {
-      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(articleUrl)}`, '_blank');
     } else if (platform === 'whatsapp') {
-      window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank');
+      window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + articleUrl)}`, '_blank');
     } else {
       if (navigator.share) {
         navigator.share({
           title: article.title,
           text: article.excerpt,
-          url: url,
+          url: articleUrl,
         }).catch(err => console.error("Error sharing:", err));
       } else {
         // Fallback: Copy to clipboard
-        navigator.clipboard.writeText(url);
+        navigator.clipboard.writeText(articleUrl);
         setActiveNotification("Lien copié dans le presse-papier !");
       }
     }
@@ -3221,6 +3223,20 @@ export default function App() {
     setIsMenuOpen(false);
     window.scrollTo(0, 0);
   };
+
+  // Resolve public article links after the article list is loaded.
+  const resolvedSharedArticle = useRef(false);
+  useEffect(() => {
+    if (resolvedSharedArticle.current) return;
+    const id = new URLSearchParams(window.location.search).get('article');
+    if (!id) return;
+    const article = adminArticles.find(a => a.id === id && a.status === 'published' && (!a.scheduledAt || new Date(a.scheduledAt) <= new Date()));
+    if (!article) return;
+    resolvedSharedArticle.current = true;
+    setSelectedArticle(article);
+    setCurrentView('article');
+    window.scrollTo(0, 0);
+  }, [adminArticles]);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
