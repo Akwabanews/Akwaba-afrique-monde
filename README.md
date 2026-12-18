@@ -1,20 +1,36 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Akwaba Info
 
-# Run and deploy your AI Studio app
+Site éditorial Afrique et monde — React, Vite, TypeScript et Supabase.
 
-This contains everything you need to run your app locally.
+## Développement local
 
-View your app in AI Studio: https://ai.studio/apps/bf67b5c3-da91-4787-abd5-2712b9ee1719
+Prérequis : Node.js et npm. Installer les dépendances avec `npm install` (ou `npm ci` si le fichier de verrouillage est présent et à jour).
 
-## Run Locally
+Configurer les variables nécessaires selon `.env.example`. Ne jamais committer de secrets ni exposer de clés privées dans le bundle navigateur. La configuration Gemini doit être examinée avant toute utilisation en production.
 
-**Prerequisites:**  Node.js
+```sh
+npm run dev
+npm run lint
+npm run build
+npm run preview
+```
 
+Le lint inclut la vérification TypeScript. La compilation et le lint ne remplacent pas les tests fonctionnels.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Contrôles avant mise en production
+
+- Vérifier les articles, catégories, sources, images, vidéos et liens sur mobile et ordinateur.
+- Vérifier les droits administrateur et les politiques Supabase, ainsi que les migrations nécessaires avant leur application.
+- Vérifier la newsletter Brevo : inscription, désinscription, consentement et envoi de test sans diffusion massive.
+- Vérifier les paiements en environnement de test, sans transaction réelle.
+- Vérifier les métadonnées SEO, URL canoniques, sitemap, robots.txt et données structurées des articles.
+- Confirmer la configuration du serveur et de l’hébergement, puis prévoir une sauvegarde et un retour arrière.
+- Vérifier séparément la publication horaire et la diffusion sociale ; ne pas assimiler un commit à une publication effective.
+
+## Maintenance
+
+Travailler sur une branche dédiée, documenter les changements, exécuter les validations disponibles et ouvrir une demande de fusion. Ne pas déployer ni engager de dépense sans autorisation applicable.
+
+## Projet AI Studio d’origine
+
+https://ai.studio/apps/bf67b5c3-da91-4787-abd5-2712b9ee1719
