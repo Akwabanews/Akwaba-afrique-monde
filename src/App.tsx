@@ -3238,6 +3238,47 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [adminArticles]);
 
+  // Update browser metadata for public article views; server-rendered metadata remains a separate requirement.
+  useEffect(() => {
+    if (currentView !== 'article' || !selectedArticle || selectedArticle.status !== 'published' ||
+        (selectedArticle.scheduledAt && new Date(selectedArticle.scheduledAt) > new Date())) return;
+    const article = selectedArticle;
+    const url = new URL('/', window.location.origin);
+    url.searchParams.set('article', article.id);
+    const previousTitle = document.title;
+    document.title = (article.seoTitle || article.title) + ' | Akwaba Info';
+    const articleMetaCleanup: Array<() => void> = [];
+    const setMeta = (attribute: 'name' | 'property', key: string, value: string) => {
+      let node = document.head.querySelector<HTMLMetaElement>('meta[' + attribute + '="' + key + '"]');
+      if (node) {
+        const existing = node;
+        const old = existing.content;
+        articleMetaCleanup.push(() => { existing.content = old; });
+      } else {
+        node = document.createElement('meta');
+        node.setAttribute(attribute, key);
+        document.head.appendChild(node);
+        const created = node;
+        articleMetaCleanup.push(() => created.remove());
+      }
+      node.content = value;
+    };
+    setMeta('name', 'description', article.seoDescription || article.excerpt);
+    setMeta('property', 'og:title', article.seoTitle || article.title);
+    setMeta('property', 'og:description', article.seoDescription || article.excerpt);
+    setMeta('property', 'og:type', 'article');
+    setMeta('property', 'og:url', url.toString());
+    if (article.socialImage || article.image) setMeta('property', 'og:image', article.socialImage || article.image || '');
+    const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    const oldCanonical = canonical?.getAttribute('href');
+    if (canonical) canonical.href = url.toString();
+    return () => {
+      document.title = previousTitle;
+      articleMetaCleanup.forEach(cleanup => cleanup());
+      if (canonical && oldCanonical != null) canonical.setAttribute('href', oldCanonical);
+    };
+  }, [currentView, selectedArticle]);
+
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
