@@ -3175,20 +3175,7 @@ export default function App() {
       setIsMenuOpen(false);
       window.scrollTo(0, 0);
     } else {
-       // Fallback author if not found in mock
-       const fallbackAuthor: Author = {
-         id: `author-${Date.now()}`,
-         name: authorName,
-         role: authorName.includes('Rédaction') ? 'Rédaction' : 'Journaliste',
-         bio: `${authorName} est un contributeur passionné par l'actualité africaine chez Akwaba Info.`,
-         image: `https://api.dicebear.com/7.x/avataaars/svg?seed=${authorName}`,
-         socials: {},
-         specialties: ['Actualité']
-       };
-       setSelectedAuthor(fallbackAuthor);
-       setCurrentView('author-profile');
-       setIsMenuOpen(false);
-       window.scrollTo(0, 0);
+      setActiveNotification("Aucune fiche vérifiée disponible pour cet auteur.");
     }
   };
 
