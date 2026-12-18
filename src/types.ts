@@ -36,6 +36,7 @@ export interface Article {
   reactions?: Record<string, number>; // Emoji reactions
   commentsCount?: number;
   tags?: string[];
+  countryCodes?: string[]; // ISO 3166-1 alpha-2, editorially verified geographic coverage
   status: 'draft' | 'published';
   isPremium?: boolean;
   premiumPreviewSelection?: 'auto' | 'manual';
