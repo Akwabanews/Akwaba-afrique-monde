@@ -1,3 +1,4 @@
+import { AFRICAN_COUNTRIES } from '../lib/african-countries';
 import React, { useState, useEffect } from 'react';
 import { 
   Lock, 
@@ -2420,6 +2421,17 @@ export const AdminEditor = ({
                     {availableCategories.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
+                {type === 'article' && <fieldset className="space-y-2">
+                  <legend className="text-xs font-bold">Pays concernés</legend>
+                  <div className="max-h-48 overflow-y-auto space-y-1">
+                    {[...AFRICAN_COUNTRIES].sort((a,b) => a[1].localeCompare(b[1], 'fr')).map(([code,name]) => <label key={code} className="flex items-center gap-2 text-xs">
+                      <input type="checkbox" checked={(formData.countryCodes || []).includes(code)} onChange={e => {
+                        const previous: string[] = formData.countryCodes || [];
+                        setFormData({...formData, countryCodes: e.target.checked ? [...new Set([...previous, code])] : previous.filter(c => c !== code)});
+                      }} />{name}
+                    </label>)}
+                  </div>
+                </fieldset>}
                 <div className="space-y-2">
                   <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Date de Publication</label>
                   <div className="relative">
