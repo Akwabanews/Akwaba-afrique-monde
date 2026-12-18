@@ -1,3 +1,4 @@
+import CountryNews from './components/CountryNews';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   Menu, 
@@ -3855,6 +3856,8 @@ export default function App() {
                   </button>
                 ))}
               </div>
+
+              {activeCategory === 'À la une' && <CountryNews articles={visibleArticles} onArticleClick={handleArticleClick} />}
 
               {/* Hero Section */}
               {activeCategory === 'À la une' && visibleArticles.length > 0 && (
