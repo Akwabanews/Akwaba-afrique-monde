@@ -3269,6 +3269,32 @@ export default function App() {
     setMeta('property', 'og:type', 'article');
     setMeta('property', 'og:url', url.toString());
     if (article.socialImage || article.image) setMeta('property', 'og:image', article.socialImage || article.image || '');
+    const structuredData: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': 'NewsArticle',
+      headline: article.title,
+      description: article.seoDescription || article.excerpt,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': url.toString() },
+      publisher: { '@type': 'Organization', name: 'Akwaba Info', url: 'https://akwaba-infos.fr/' },
+      inLanguage: 'fr',
+      articleSection: article.category,
+      isAccessibleForFree: !article.isPremium
+    };
+    if (article.author?.trim()) structuredData.author = { '@type': article.author.includes('Rédaction') ? 'Organization' : 'Person', name: article.author };
+    const published = Date.parse(article.date);
+    if (Number.isFinite(published)) structuredData.datePublished = new Date(published).toISOString();
+    if (article.image) {
+      try {
+        const imageUrl = new URL(article.image, window.location.origin);
+        if (['https:', 'http:'].includes(imageUrl.protocol)) structuredData.image = [imageUrl.toString()];
+      } catch { /* Invalid image URL: omit rather than invent. */ }
+    }
+    const schema = document.createElement('script');
+    schema.type = 'application/ld+json';
+    schema.id = 'akwaba-newsarticle-jsonld';
+    schema.textContent = JSON.stringify(structuredData);
+    document.head.appendChild(schema);
+    articleMetaCleanup.push(() => schema.remove());
     const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     const oldCanonical = canonical?.getAttribute('href');
     if (canonical) canonical.href = url.toString();
