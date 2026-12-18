@@ -163,7 +163,7 @@ const HeroSlideshow = ({
         >
           {articles[currentIndex].image && (
             <img 
-              src={optimizeImage(articles[currentIndex].image, 1200)} 
+              onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(articles[currentIndex].image, 1200)} 
               alt={articles[currentIndex].title}
               className="w-full h-full object-cover object-top"
               referrerPolicy="no-referrer"
@@ -306,7 +306,7 @@ const ArticleCard = ({ article, onClick, variant = 'horizontal', onBookmark, isB
         {article.image && (
           <img 
             id={`article-img-hero-${article.id}`}
-            src={optimizeImage(article.image, 600)} 
+            onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(article.image, 600)} 
             alt={article.title}
             className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
             referrerPolicy="no-referrer"
@@ -363,7 +363,7 @@ const ArticleCard = ({ article, onClick, variant = 'horizontal', onBookmark, isB
         )}>
           <img 
             id={`article-img-${variant}-${article.id}`}
-            src={optimizeImage(article.image, variant === 'vertical' ? 500 : 200)} 
+            onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(article.image, variant === 'vertical' ? 500 : 200)} 
             alt={article.title}
             className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-110"
             referrerPolicy="no-referrer"
@@ -682,7 +682,7 @@ const EventSection = ({ events, onEventClick, onSeeAll }: { events: Event[], onE
               {event.image && (
                 <img 
                   id={`event-img-home-${event.id}`}
-                  src={optimizeImage(event.image, 400, 'contain')} 
+                  onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(event.image, 400, 'contain')} 
                   alt={event.title} 
                   className="w-full h-auto group-hover:scale-105 transition-transform duration-500"
                   referrerPolicy="no-referrer"
@@ -758,7 +758,7 @@ const EventDetailView = ({ event, onBack }: { event: Event, onBack: () => void }
             <div className="w-full rounded-3xl overflow-hidden shadow-2xl bg-slate-900/5">
               <img 
                 id={`event-detail-img-${event.id}`}
-                src={optimizeImage(event.image, 1200, 'contain')} 
+                onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(event.image, 1200, 'contain')} 
                 alt={event.title}
                 className="w-full h-auto max-h-[80vh] object-contain mx-auto block"
                 referrerPolicy="no-referrer"
@@ -1199,7 +1199,7 @@ const WebTVView = ({ videos, onVideoClick, channelUrl }: { videos: WebTV[], onVi
             >
               <div className="relative aspect-video">
                 <img 
-                  src={optimizeImage(video.thumbnail || '', 800)} 
+                  onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(video.thumbnail || '', 800)} 
                   alt={video.title}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                   referrerPolicy="no-referrer"
@@ -1256,7 +1256,7 @@ const ReadAlso = ({ currentArticle, articles, onArticleClick, onAuthorClick }: {
           >
             <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0">
               <img 
-                src={optimizeImage(article.image, 200)} 
+                onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(article.image, 200)} 
                 alt={article.title} 
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
                 referrerPolicy="no-referrer" 
@@ -1723,7 +1723,7 @@ const RecommendedForYou = ({ articles, history, onArticleClick, onAuthorClick }:
           {recommended.map(a => (
             <div key={a.id} onClick={() => onArticleClick(a)} className="flex gap-4 group cursor-pointer" id={`rec-article-${a.id}`}>
                <div className="w-24 h-24 shrink-0 rounded-2xl overflow-hidden bg-slate-100">
-                  <img src={optimizeImage(a.image || "", 200)} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
+                  <img onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(a.image || "", 200)} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
                </div>
                <div className="space-y-1">
                   <Badge category={a.category}>{a.category}</Badge>
@@ -4421,7 +4421,7 @@ export default function App() {
                       {visibleArticles.filter(a => a.id !== selectedArticle.id && a.category === selectedArticle.category).slice(0, 3).map(article => (
                         <div key={article.id} onClick={() => handleArticleClick(article)} className="cursor-pointer group flex gap-3">
                           <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0">
-                            <img src={optimizeImage(article.image || '', 300)} className="w-full h-full object-cover group-hover:scale-110 transition-transform" referrerPolicy="no-referrer" />
+                            <img onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(article.image || '', 300)} className="w-full h-full object-cover group-hover:scale-110 transition-transform" referrerPolicy="no-referrer" />
                           </div>
                           <div>
                             <h5 className="font-bold text-xs leading-tight group-hover:text-primary transition-colors line-clamp-2">{article.title}</h5>
@@ -5016,7 +5016,7 @@ Dernière mise à jour : Avril 2026
                       {event.image && (
                         <img 
                           id={`event-card-img-all-${event.id}`}
-                          src={optimizeImage(event.image, 800, 'contain')} 
+                          onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(event.image, 800, 'contain')} 
                           alt={event.title}
                           className="w-full h-auto transition-transform duration-700 group-hover:scale-105"
                           referrerPolicy="no-referrer"
