@@ -3225,10 +3225,15 @@ export default function App() {
     restDelta: 0.001
   });
 
-  const FLASH_NEWS = (siteSettings.flashNews || '')
-    .split(';')
-    .map(item => item.trim())
-    .filter(Boolean);
+  const FLASH_NEWS = [...visibleArticles]
+    .filter(article => {
+      const age = Date.now() - new Date(article.date).getTime();
+      return Number.isFinite(age) && age >= 0 && age <= 48 * 60 * 60 * 1000;
+    })
+    .sort((a, b) => Number(b.category === 'Urgent') - Number(a.category === 'Urgent') || new Date(b.date).getTime() - new Date(a.date).getTime())
+    .map(article => article.title.trim())
+    .filter((title, index, titles) => Boolean(title) && titles.indexOf(title) === index)
+    .slice(0, 10);
 
   const trendingArticles = [...visibleArticles]
     .filter(article => {
@@ -3298,7 +3303,7 @@ export default function App() {
         isDarkMode ? "bg-slate-950 text-white" : "bg-[#F5F1EB] text-slate-900"
       )}>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[120] focus:bg-white focus:text-slate-900 focus:p-4">Aller au contenu</a>
-      <FlashInfo articles={FLASH_NEWS} />
+      {FLASH_NEWS.length > 0 && <FlashInfo articles={FLASH_NEWS} />}
       
       {/* Active Notification Toast */}
       <AnimatePresence>
