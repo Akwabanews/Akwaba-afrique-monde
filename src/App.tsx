@@ -3994,6 +3994,15 @@ export default function App() {
                 </div>
               </div>
 
+              <aside aria-label="Responsabilité éditoriale" className="my-6 rounded-xl border border-slate-200 p-4 text-left">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Responsabilité éditoriale</p>
+                <details className="mt-2">
+                  <summary className="cursor-pointer font-bold">Mohamed Lamine Diakité — fondateur et rédacteur en chef</summary>
+                  <p className="mt-2 text-sm">Écrivain, auteur du roman Les Affres de la réussite, enseignant de lettres et titulaire de deux masters obtenus à l’Université Félix Houphouët-Boigny et à l’Université Paris-Est Créteil. Son parcours professionnel s’inscrit entre la Côte d’Ivoire et la France.</p>
+                  <p className="mt-2 text-xs">Cette mention identifie le responsable éditorial du média et ne remplace pas le crédit de l’auteur de l’article.</p>
+                </details>
+              </aside>
+
               {selectedArticle.audioUrl && (
                 <div className="bg-slate-900 rounded-[30px] p-6 text-white shadow-2xl border border-white/10 mt-8 mb-4">
                   <div className="flex items-center gap-6">
