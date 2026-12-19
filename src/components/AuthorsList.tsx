@@ -42,12 +42,12 @@ export const AuthorsList: React.FC<AuthorsListProps> = ({ authors, onAuthorClick
             <div className="flex flex-col items-center text-center space-y-6">
               <div className="relative">
                 <div className="w-32 h-32 rounded-[40px] overflow-hidden shadow-xl border-4 border-white ring-1 ring-slate-100">
-                  <img 
+                  {author.image ? (<img 
                     src={optimizeImage(author.image, 400)} 
                     alt={author.name}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     referrerPolicy="no-referrer"
-                  />
+                  />) : (<div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-700 font-bold text-3xl" aria-label={author.name}>{author.name.split(' ').map(part => part[0]).join('').slice(0, 3)}</div>)}
                 </div>
               </div>
 
