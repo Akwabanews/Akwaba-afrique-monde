@@ -3996,7 +3996,7 @@ export default function App() {
 
               <aside aria-label="Responsabilité éditoriale" className="my-6 rounded-xl border border-slate-200 p-4 text-left">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Responsabilité éditoriale</p>
-                <p className="mt-2 font-bold text-lg">Mohamed Lamine Diakité — Fondateur et rédacteur en chef</p>
+                <button type="button" className="mt-2 font-bold text-lg text-left hover:underline" onClick={() => handleAuthorClick('Mohamed Lamine Diakité')}>Mohamed Lamine Diakité — Fondateur et rédacteur en chef</button>
                 <details className="mt-2">
                   <summary className="cursor-pointer font-bold">Biographie du responsable éditorial</summary>
                   <p className="mt-2 text-sm">Écrivain, auteur du roman Les Affres de la réussite, enseignant de lettres et titulaire de deux masters obtenus à l’Université Félix Houphouët-Boigny et à l’Université Paris-Est Créteil. Son parcours professionnel s’inscrit entre la Côte d’Ivoire et la France.</p>
