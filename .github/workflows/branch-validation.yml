@@ -58,7 +58,7 @@ jobs:
           SEO_REQUIRE_CLOUD: '1'
         run: node scripts/generate-sitemap.mjs
 
-      - name: Verify editorial authentication (no writes)
+      - name: Verify editorial authentication and private draft write
         env:
           EDITORPASSWORD: ${{ secrets.EDITORPASSWORD }}
         run: |
@@ -79,5 +79,20 @@ jobs:
             headers: {apikey: supabaseAnonKey, Authorization: 'Bearer ' + session.access_token}
           });
           if (!read.ok) throw new Error('Editorial read failed: HTTP ' + read.status);
-          console.log('Editorial authentication and article read succeeded. No writes performed.');
+          console.log('Editorial authentication and article read succeeded.');
+          const slug = 'test-technique-editorial-2026-12-19';
+          const headers = {apikey: supabaseAnonKey, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json', Prefer: 'return=minimal'};
+          const endpoint = supabaseUrl + '/rest/v1/articles';
+          const existing = await fetch(endpoint + '?slug=eq.' + slug + '&select=slug,status', {headers});
+          if (!existing.ok) throw new Error('Draft lookup failed: HTTP ' + existing.status);
+          const rows = await existing.json();
+          if (rows.length === 0) {
+            const insert = await fetch(endpoint, {method:'POST', headers, body:JSON.stringify({slug,title:'Test technique de publication',content:'Brouillon technique non destiné à la publication.',status:'draft'})});
+            if (!insert.ok) throw new Error('Draft insert failed: HTTP ' + insert.status);
+          } else if (rows[0].status !== 'draft') throw new Error('Unexpected existing article status');
+          const verify = await fetch(endpoint + '?slug=eq.' + slug + '&select=slug,status', {headers});
+          if (!verify.ok || !(await verify.json()).some(row => row.slug === slug && row.status === 'draft')) throw new Error('Draft verification failed');
+          const publicRead = await fetch(endpoint + '?slug=eq.' + slug + '&select=slug', {headers:{apikey:supabaseAnonKey}});
+          if (!publicRead.ok || (await publicRead.json()).length !== 0) throw new Error('Draft visibility check failed');
+          console.log('Draft write verified; not publicly visible.');
           NODE
