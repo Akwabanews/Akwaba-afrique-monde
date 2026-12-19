@@ -1,3 +1,4 @@
+import { httpsUrl } from './editorial';
 import { createClient, User as SupabaseUser } from '@supabase/supabase-js';
 import supabaseConfig from '../../supabase-config.json';
 import { 
@@ -51,6 +52,22 @@ export const SupabaseService = {
   },
 
   async saveArticle(article: Article): Promise<void> {
+    // Basic publication gate; factual review and rights verification remain separate.
+    if (article.status === 'published') {
+      const sourceLinks = (article.source || '').match(/https:\/\/[^\s<>"\]]+/g) || [];
+      if (!sourceLinks.some(link => httpsUrl(link) !== null)) {
+        throw new Error('Publication bloquée : ajouter au moins une source HTTPS identifiable.');
+      }
+      if (!article.title?.trim() || !article.content?.trim() || !article.author?.trim()) {
+        throw new Error('Publication bloquée : titre, contenu et auteur requis.');
+      }
+      if (!Number.isFinite(Date.parse(article.date))) {
+        throw new Error('Publication bloquée : date invalide.');
+      }
+      if (article.image && !article.imageCredit?.trim()) {
+        throw new Error('Publication bloquée : crédit de l’image requis.');
+      }
+    }
     if (isPlaceholder) {
       const articles = JSON.parse(localStorage.getItem('akwaba_articles') || '[]');
       const index = articles.findIndex((a: any) => a.id === article.id);
