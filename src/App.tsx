@@ -3956,6 +3956,15 @@ export default function App() {
                 <h1 className="text-2xl md:text-4xl font-display font-black leading-[1.1] tracking-tight text-slate-900">
                   {selectedArticle.title}
                 </h1>
+              <aside aria-label="Responsabilité éditoriale" className="my-6 rounded-xl border border-slate-200 p-4 text-left">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Responsabilité éditoriale</p>
+                <button type="button" className="mt-2 font-bold text-lg text-left hover:underline" onClick={() => handleAuthorClick('Mohamed Lamine Diakité')}>Mohamed Lamine Diakité — Fondateur et rédacteur en chef</button>
+                <details className="mt-2">
+                  <summary className="cursor-pointer font-bold">Biographie du responsable éditorial</summary>
+                  <p className="mt-2 text-sm">Écrivain, auteur du roman Les Affres de la réussite, enseignant de lettres et titulaire de deux masters obtenus à l’Université Félix Houphouët-Boigny et à l’Université Paris-Est Créteil. Son parcours professionnel s’inscrit entre la Côte d’Ivoire et la France.</p>
+                  <p className="mt-2 text-xs">Cette mention identifie le responsable éditorial du média et ne remplace pas le crédit de l’auteur de l’article.</p>
+                </details>
+              </aside>
                 {selectedArticle.tags && selectedArticle.tags.length > 0 && (
                   <div className="flex flex-wrap justify-center gap-2 mt-2">
                     {selectedArticle.tags.map(tag => (
@@ -3994,15 +4003,7 @@ export default function App() {
                 </div>
               </div>
 
-              <aside aria-label="Responsabilité éditoriale" className="my-6 rounded-xl border border-slate-200 p-4 text-left">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Responsabilité éditoriale</p>
-                <button type="button" className="mt-2 font-bold text-lg text-left hover:underline" onClick={() => handleAuthorClick('Mohamed Lamine Diakité')}>Mohamed Lamine Diakité — Fondateur et rédacteur en chef</button>
-                <details className="mt-2">
-                  <summary className="cursor-pointer font-bold">Biographie du responsable éditorial</summary>
-                  <p className="mt-2 text-sm">Écrivain, auteur du roman Les Affres de la réussite, enseignant de lettres et titulaire de deux masters obtenus à l’Université Félix Houphouët-Boigny et à l’Université Paris-Est Créteil. Son parcours professionnel s’inscrit entre la Côte d’Ivoire et la France.</p>
-                  <p className="mt-2 text-xs">Cette mention identifie le responsable éditorial du média et ne remplace pas le crédit de l’auteur de l’article.</p>
-                </details>
-              </aside>
+
 
               {selectedArticle.audioUrl && (
                 <div className="bg-slate-900 rounded-[30px] p-6 text-white shadow-2xl border border-white/10 mt-8 mb-4">
@@ -4051,7 +4052,7 @@ export default function App() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-10">
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-10">
                 <div className="space-y-8">
                   <div className="flex flex-col gap-6">
                     <AudioPlayer article={selectedArticle} />
@@ -4067,12 +4068,12 @@ export default function App() {
                   </div>
                   <GoogleAd className="mb-8" />
                   
-                  <div className="markdown-body text-base md:text-lg leading-relaxed relative">
+                  <div className="markdown-body min-w-0 [overflow-wrap:anywhere] text-base md:text-lg leading-relaxed relative">
                     {(() => {
                       const isPremiumArticle = selectedArticle.isPremium;
                       const hasAccess = !isPremiumArticle || (currentUser && currentUser.isPremium);
                       
-                      const content = selectedArticle.content || '';
+                      const content = (selectedArticle.content || '').split('\n').map(line => /^(?:\s*\*\*)?\s*(?:Sources?\s*:|Photo d[’']illustration\s*:|Crédit(?:s)? photographique(?:s)?\s*:|https?:\/\/)/i.test(line) ? line.replace(/https:\/\/[^\s<>()\]]+/g, url => '[Consulter le lien](' + url + ')') : line).join('\n');
                       const paragraphs = content.split('\n\n');
 
                       if (!hasAccess && paragraphs.length > 2) {
@@ -4145,7 +4146,7 @@ export default function App() {
 
                   {selectedArticle.source && (
                     <div className="flex items-center gap-2 text-xs font-bold text-slate-400 italic bg-slate-50 p-4 rounded-xl border border-dotted border-slate-200">
-                      <Globe size={14} /> Source : {selectedArticle.source}
+                      <Globe size={14} /> <span className="min-w-0 break-words text-xs font-normal">Source : {selectedArticle.source.split(/(https:\/\/[^\s<>()]+)/g).map((part, i) => httpsUrl(part) ? <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="underline">Consulter la source</a> : <React.Fragment key={i}>{part}</React.Fragment>)}</span>
                     </div>
                   )}
 
