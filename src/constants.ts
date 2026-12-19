@@ -47,7 +47,15 @@ export const MOCK_ARTICLES: Article[] = Object.entries(articleFiles).map(([path,
 }).filter((a): a is Article => a !== null).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
 // No unconfirmed biographies, portraits or social accounts.
-export const MOCK_AUTHORS: Author[] = [];
+export const MOCK_AUTHORS: Author[] = [{
+  id: 'mohamed-lamine-diakite',
+  name: 'Mohamed Lamine Diakité',
+  role: 'Fondateur et rédacteur en chef',
+  bio: 'Écrivain, auteur du roman Les Affres de la réussite, enseignant de lettres en Côte d’Ivoire et en France. Titulaire de deux masters en lettres, obtenus à l’Université Félix Houphouët-Boigny et à l’Université Paris-Est Créteil.',
+  image: '',
+  socials: {},
+  specialties: ['Littérature', 'Éducation', 'Direction éditoriale']
+}];
 
 export const MOCK_EVENTS: Event[] = Object.entries(eventFiles).map(([path, content], index) => {
   try {
