@@ -16,8 +16,10 @@ async function scan(dir) {
   return entries;
 }
 async function cloudEntries() {
-  const url = process.env.SEO_SUPABASE_URL;
-  const key = process.env.SEO_SUPABASE_ANON_KEY;
+  const config = process.env.SEO_USE_REPO_CONFIG === '1'
+    ? JSON.parse(await readFile('supabase-config.json', 'utf8')) : {};
+  const url = process.env.SEO_SUPABASE_URL || config.supabaseUrl;
+  const key = process.env.SEO_SUPABASE_ANON_KEY || config.supabaseAnonKey;
   if (!url && !key) {
     if (process.env.SEO_REQUIRE_CLOUD === '1') throw Error('Production SEO requires public Supabase configuration.');
     console.warn('SEO: local-only sitemaps (no Supabase public configuration).');
@@ -25,7 +27,7 @@ async function cloudEntries() {
   }
   if (!url || !key || new URL(url).protocol !== 'https:') throw Error('Invalid public Supabase SEO configuration.');
   const endpoint = new URL('/rest/v1/articles', url);
-  endpoint.searchParams.set('select', 'slug,title,date,status,scheduledAt');
+  endpoint.searchParams.set('select', 'slug,title,date,status,scheduledAt:scheduledat');
   endpoint.searchParams.set('status', 'eq.published');
   endpoint.searchParams.set('order', 'slug.asc');
   const results = [];
