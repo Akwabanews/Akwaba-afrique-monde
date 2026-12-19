@@ -52,3 +52,8 @@ jobs:
         run: npm test
       - name: Build application (no deploy)
         run: npm run build
+      - name: Verify live public Supabase SEO read (no writes)
+        env:
+          SEO_USE_REPO_CONFIG: '1'
+          SEO_REQUIRE_CLOUD: '1'
+        run: node scripts/generate-sitemap.mjs
