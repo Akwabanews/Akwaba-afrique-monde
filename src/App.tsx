@@ -4073,8 +4073,15 @@ export default function App() {
                       const isPremiumArticle = selectedArticle.isPremium;
                       const hasAccess = !isPremiumArticle || (currentUser && currentUser.isPremium);
                       
-                      const content = (selectedArticle.content || '').split('\n').map(line => /^(?:\s*\*\*)?\s*(?:Sources?\s*:|Photo d[’']illustration\s*:|Crédit(?:s)? photographique(?:s)?\s*:|https?:\/\/)/i.test(line) ? line.replace(/https:\/\/[^\s<>()\]]+/g, url => '[Consulter le lien](' + url + ')') : line).join('\n');
-                      const paragraphs = content.split('\n\n');
+                      const content = selectedArticle.content || '';
+                      const blocks = content.split(/\n\s*\n/);
+                      const referencePattern = /^(?:\s*\*\*)?\s*(?:Sources?\s*:|Photo d[’']illustration\s*:|Crédit(?:s)? photographique(?:s)?\s*:|https?:\/\/)/i;
+                      let cutoff = blocks.length;
+                      while (cutoff > 0 && referencePattern.test(blocks[cutoff - 1])) cutoff--;
+                      const body = blocks.slice(0, cutoff).join('\n\n');
+                      const references = blocks.slice(cutoff).join('\n\n').replace(/https:\/\/[^\s<>()\]]+/g, (url, offset, original) => original[offset - 1] === '(' ? url : '[Consulter le lien](' + url + ')');
+                      const referenceFooter = references ? <section aria-label="Sources et crédits" className="mt-8 border-t border-slate-200 pt-3 text-xs font-normal text-slate-600 [overflow-wrap:anywhere] [&_p]:!text-xs [&_p]:!font-normal [&_p]:!leading-relaxed [&_a]:underline"><h2 className="!text-xs !font-semibold">Sources et crédits</h2><ReactMarkdown>{references}</ReactMarkdown></section> : null;
+                      const paragraphs = body.split('\n\n');
 
                       if (!hasAccess && paragraphs.length > 2) {
                         return (
@@ -4118,12 +4125,14 @@ export default function App() {
                               onAuthorClick={handleAuthorClick}
                             />
                             <ReactMarkdown>{paragraphs.slice(4).join('\n\n')}</ReactMarkdown>
+                            {referenceFooter}
                           </>
                         );
                       }
                       return (
                         <>
-                          <ReactMarkdown>{content}</ReactMarkdown>
+                          <ReactMarkdown>{body}</ReactMarkdown>
+                          {referenceFooter}
                           <ReadAlso 
                             currentArticle={selectedArticle} 
                             articles={visibleArticles}
@@ -4145,7 +4154,7 @@ export default function App() {
                   <GoogleAd className="my-8" label="Publicité ciblée" />
 
                   {selectedArticle.source && (
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-400 italic bg-slate-50 p-4 rounded-xl border border-dotted border-slate-200">
+                    <div className="flex items-start gap-2 text-xs font-normal text-slate-600 border-t border-slate-200 pt-3">
                       <Globe size={14} /> <span className="min-w-0 break-words text-xs font-normal">Source : {selectedArticle.source.split(/(https:\/\/[^\s<>()]+)/g).map((part, i) => httpsUrl(part) ? <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="underline">Consulter la source</a> : <React.Fragment key={i}>{part}</React.Fragment>)}</span>
                     </div>
                   )}
