@@ -57,3 +57,27 @@ jobs:
           SEO_USE_REPO_CONFIG: '1'
           SEO_REQUIRE_CLOUD: '1'
         run: node scripts/generate-sitemap.mjs
+
+      - name: Verify editorial authentication (no writes)
+        env:
+          EDITORPASSWORD: ${{ secrets.EDITORPASSWORD }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const {supabaseUrl, supabaseAnonKey} = JSON.parse(fs.readFileSync('supabase-config.json','utf8'));
+          if (!process.env.EDITORPASSWORD) throw new Error('Editorial secret missing');
+          const email = 'akwabanewsinfo+automation@gmail.com';
+          const response = await fetch(supabaseUrl + '/auth/v1/token?grant_type=password', {
+            method: 'POST',
+            headers: {apikey: supabaseAnonKey, 'Content-Type': 'application/json'},
+            body: JSON.stringify({email, password: process.env.EDITORPASSWORD})
+          });
+          if (!response.ok) throw new Error('Editorial authentication failed: HTTP ' + response.status);
+          const session = await response.json();
+          if (!session.access_token || session.user?.email !== email) throw new Error('Unexpected editorial identity');
+          const read = await fetch(supabaseUrl + '/rest/v1/articles?select=*&limit=1', {
+            headers: {apikey: supabaseAnonKey, Authorization: 'Bearer ' + session.access_token}
+          });
+          if (!read.ok) throw new Error('Editorial read failed: HTTP ' + read.status);
+          console.log('Editorial authentication and article read succeeded. No writes performed.');
+          NODE
