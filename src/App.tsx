@@ -4795,6 +4795,14 @@ export default function App() {
                 <ArrowLeft size={14} /> Retour à l'accueil
               </button>
               <h2 className="text-4xl font-black">À propos d'Akwaba Info</h2>
+              <section id="mentions-legales" aria-label="Identification de l’éditeur" className="rounded-2xl border border-slate-200 p-6 space-y-3">
+                <h3 className="text-xl font-bold">Identification de l’éditeur</h3>
+                <p>Akwaba Info est édité par Mohamed Lamine Diakité, entrepreneur individuel (nom commercial : Diakité Groupe).</p>
+                <p>Fondateur et directeur de la publication : Mohamed Lamine Diakité.</p>
+                <p>SIREN : 931 328 637 · SIRET : 931 328 637 00018 · Code APE : 58.14Z — Édition de revues et périodiques.</p>
+                <p>Informations issues des justificatifs administratifs de l’éditeur. <a className="text-primary underline" href="https://annuaire-entreprises.data.gouv.fr/entreprise/931328637" target="_blank" rel="noopener noreferrer">Consulter l’Annuaire des entreprises</a>.</p>
+                <button className="text-primary underline" onClick={() => navigateTo('contact')}>Contacter la rédaction</button>
+              </section>
               <div className="markdown-body space-y-6">
                 <ReactMarkdown>
                   {siteSettings.aboutText || "## Notre mission\n\nAkwaba Info est un média numérique indépendant consacré à l'actualité de la Côte d'Ivoire, de l'Afrique et du monde. Notre ambition est de rendre l'information accessible, compréhensible et utile, en privilégiant les faits vérifiables, la pluralité des sources et la mise en contexte.\n\n## Nos engagements éditoriaux\n\n- **Vérifier** les informations avant publication et distinguer les faits établis des éléments encore incertains.\n- **Contextualiser** les événements pour éclairer leurs causes, leurs conséquences et leurs enjeux.\n- **Diversifier** les sujets : politique, économie, société, culture, histoire, sciences, environnement et sport.\n- **Corriger** de manière visible toute erreur significative portée à notre connaissance.\n- **Identifier** les contenus sponsorisés et préserver l'indépendance du travail rédactionnel.\n\n## Notre ligne\n\nAkwaba Info privilégie une information rigoureuse, pluraliste et non sensationnaliste. Les contenus d'opinion, les analyses et les faits d'actualité doivent être clairement distingués. Les images et vidéos provenant de tiers sont attribuées à leurs auteurs ou diffuseurs lorsque cette information est disponible.\n\n## Nous contacter\n\nLes lecteurs peuvent transmettre une question, une proposition de sujet ou un signalement à la rédaction depuis la rubrique Contact."}
@@ -5348,7 +5356,9 @@ Dernière mise à jour : Avril 2026
         </div>
         <div className="max-w-7xl mx-auto px-4 mt-12 pt-8 border-t border-slate-100 text-center text-xs text-slate-400">
           <div className="py-4 select-none">
-            © 2026 Akwaba Info. Tous droits réservés. Développé avec passion en Afrique.
+            © 2026 Akwaba Info. Tous droits réservés.
+            <p className="mt-2">Éditeur : Mohamed Lamine Diakité – EI · Diakité Groupe · SIREN 931 328 637</p>
+            <button className="mt-2 underline" onClick={() => navigateTo('about')}>Identification de l’éditeur</button>
           </div>
         </div>
       </footer>
