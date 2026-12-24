@@ -3904,7 +3904,11 @@ export default function App() {
               </section>
 
               <EventSection 
-                events={visibleEvents} 
+                events={visibleEvents.filter(event => {
+                  const today = new Date();
+                  today.setHours(0, 0, 0, 0);
+                  return new Date(event.date).getTime() >= today.getTime();
+                }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())} 
                 onEventClick={handleEventClick} 
                 onSeeAll={() => navigateTo('all-events')}
               />
@@ -5001,12 +5005,12 @@ Dernière mise à jour : Avril 2026
                     <ArrowLeft size={14} /> Retour à l'accueil
                   </button>
                   <h2 className="text-4xl font-black tracking-tighter">Agenda Complet</h2>
-                  <p className="text-slate-500 mt-2">Tous les événements culturels et artistiques</p>
+                  <p className="text-slate-500 mt-2">Retrouvez les événements culturels, sportifs, institutionnels et internationaux.</p>
                 </div>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                {MOCK_EVENTS.map((event) => (
+                {[...visibleEvents].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()).map((event) => (
                   <motion.div 
                     key={event.id}
                     id={`event-card-all-${event.id}`}
