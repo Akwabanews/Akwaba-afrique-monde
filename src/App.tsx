@@ -4275,27 +4275,7 @@ export default function App() {
                       {(() => {
                         const renderComments = (comments: Comment[], isReply = false) => {
                           if (comments.length === 0 && !isReply) {
-                            return (
-                              <div className="flex gap-4 opacity-50">
-                                <div className="w-10 h-10 rounded-full bg-slate-200 shrink-0" />
-                                <div className="flex-1 space-y-2">
-                                  <div className="flex justify-between items-center">
-                                    <span className="font-bold">Jean-Marc Koffi</span>
-                                    <span className="text-xs text-slate-400">Exemple</span>
-                                  </div>
-                                  <p className="text-slate-600">Analyse très pertinente. Le potentiel est là, il manque juste l'accompagnement politique.</p>
-                                  <button 
-                                    onClick={() => {
-                                      setReplyingTo({ commentId: 'mock', username: 'Jean-Marc Koffi' });
-                                      document.getElementById('comment-form')?.scrollIntoView({ behavior: 'smooth' });
-                                    }}
-                                    className="text-xs font-bold text-primary hover:underline"
-                                  >
-                                    Répondre
-                                  </button>
-                                </div>
-                              </div>
-                            );
+                            return <p className="text-sm text-slate-500">Aucun commentaire publié pour le moment.</p>;
                           }
                           return comments.map((comment) => (
                             <div key={comment.id} className={cn("space-y-4", isReply && "ml-10 mt-4")}>
@@ -5292,7 +5272,7 @@ Dernière mise à jour : Avril 2026
           <div className="space-y-6">
               <h4 className="font-black text-sm uppercase tracking-widest">Rédaction</h4>
               <ul className="space-y-3 text-sm text-slate-500">
-                <li className="font-semibold">Mohamed Lamine Diakité</li>
+                <li><button type="button" onClick={() => handleAuthorClick("Mohamed Lamine Diakité")} className="font-semibold hover:text-primary hover:underline">Mohamed Lamine Diakité</button></li>
                 <li>Fondateur et rédacteur en chef</li>
               </ul>
           </div>
