@@ -5292,13 +5292,8 @@ Dernière mise à jour : Avril 2026
           <div className="space-y-6">
               <h4 className="font-black text-sm uppercase tracking-widest">Rédaction</h4>
               <ul className="space-y-3 text-sm text-slate-500">
-                {MOCK_AUTHORS.slice(0, 4).map(author => (
-                  <li key={author.id} onClick={() => handleAuthorClick(author.name)} className="hover:text-primary cursor-pointer transition-colors flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-slate-200" />
-                    {author.name}
-                  </li>
-                ))}
-                <li onClick={() => navigateTo('authors')} className="font-bold text-primary hover:underline cursor-pointer pt-2">Toute l'équipe</li>
+                <li className="font-semibold">Mohamed Lamine Diakité</li>
+                <li>Fondateur et rédacteur en chef</li>
               </ul>
           </div>
 
@@ -5348,7 +5343,14 @@ Dernière mise à jour : Avril 2026
         </div>
         <div className="max-w-7xl mx-auto px-4 mt-12 pt-8 border-t border-slate-100 text-center text-xs text-slate-400">
           <div className="py-4 select-none">
-            © 2026 Akwaba Info. Tous droits réservés. Développé avec passion en Afrique.
+            <div className="mb-3 space-y-1 text-slate-500 dark:text-slate-300">
+              <p className="font-semibold">Akwaba Info — Informations légales</p>
+              <p>Éditeur : Mohamed Lamine Diakité — Entrepreneur individuel (EI)</p>
+              <p>SIREN : 931 328 637 · SIRET : 931 328 637 00018 · APE : 58.14Z</p>
+              <a href="https://annuaire-entreprises.data.gouv.fr/entreprise/931328637" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">Consulter la fiche officielle de l'entreprise</a>
+              <p><button type="button" onClick={() => navigateTo('contact')} className="underline hover:text-primary">Contact</button></p>
+            </div>
+            © 2026 Akwaba Info. Tous droits réservés.
           </div>
         </div>
       </footer>
