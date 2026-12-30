@@ -68,7 +68,8 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { MOCK_ARTICLES, MOCK_EVENTS, MOCK_AUTHORS } from './constants';
 import { Article, Comment, Event, SiteSettings, Subscriber, MediaAsset, Poll, Classified, LiveBlog, AppNotification, SupportMessage, Author, WebTV } from './types';
-import { cn, optimizeImage, getYoutubeId } from './lib/utils';
+import { cn, optimizeImage } from './lib/utils';
+import { isPublicEntry, httpsUrl, socialUrl, approvedYoutubeId, articleUrl, articleSlugFromUrl } from './lib/editorial';
 import { AdminLogin, AdminDashboard, AdminEditor, ExportModal, PollEditor, LiveBlogEditor, WebTVEditor } from './components/Admin';
 import { AuthModal } from './components/AuthModal';
 import { AuthorProfile } from './components/AuthorProfile';
@@ -162,7 +163,7 @@ const HeroSlideshow = ({
         >
           {articles[currentIndex].image && (
             <img 
-              src={optimizeImage(articles[currentIndex].image, 1200)} 
+              onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(articles[currentIndex].image, 1200)} 
               alt={articles[currentIndex].title}
               className="w-full h-full object-cover object-top"
               referrerPolicy="no-referrer"
@@ -305,7 +306,7 @@ const ArticleCard = ({ article, onClick, variant = 'horizontal', onBookmark, isB
         {article.image && (
           <img 
             id={`article-img-hero-${article.id}`}
-            src={optimizeImage(article.image, 600)} 
+            onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(article.image, 600)} 
             alt={article.title}
             className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
             referrerPolicy="no-referrer"
@@ -328,7 +329,7 @@ const ArticleCard = ({ article, onClick, variant = 'horizontal', onBookmark, isB
         <div className="absolute bottom-0 left-0 p-4 w-full">
           <Badge category={article.category}>{article.category}</Badge>
           <h2 className="text-white font-display font-bold text-xl mt-2 leading-tight line-clamp-2">
-            {article.title}
+            <a href={articleUrl('https://akwaba-infos.fr/', article.slug)} onClick={e => { if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); onClick(); } }}>{article.title}</a>
           </h2>
           <div className="flex items-center gap-3 mt-2 text-white/70 text-xs">
             <span>{safeFormatDate(article.date, 'dd MMM yyyy')}</span>
@@ -362,7 +363,7 @@ const ArticleCard = ({ article, onClick, variant = 'horizontal', onBookmark, isB
         )}>
           <img 
             id={`article-img-${variant}-${article.id}`}
-            src={optimizeImage(article.image, variant === 'vertical' ? 500 : 200)} 
+            onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(article.image, variant === 'vertical' ? 500 : 200)} 
             alt={article.title}
             className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-110"
             referrerPolicy="no-referrer"
@@ -407,7 +408,7 @@ const ArticleCard = ({ article, onClick, variant = 'horizontal', onBookmark, isB
             "font-display font-bold text-slate-900 leading-snug line-clamp-2",
             variant === 'vertical' ? 'text-base' : 'text-sm'
           )}>
-            {article.title}
+            <a href={articleUrl('https://akwaba-infos.fr/', article.slug)} onClick={e => { if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); onClick(); } }}>{article.title}</a>
           </h3>
           {variant === 'vertical' && article.tags && article.tags.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
@@ -681,7 +682,7 @@ const EventSection = ({ events, onEventClick, onSeeAll }: { events: Event[], onE
               {event.image && (
                 <img 
                   id={`event-img-home-${event.id}`}
-                  src={optimizeImage(event.image, 400, 'contain')} 
+                  onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(event.image, 400, 'contain')} 
                   alt={event.title} 
                   className="w-full h-auto group-hover:scale-105 transition-transform duration-500"
                   referrerPolicy="no-referrer"
@@ -748,22 +749,16 @@ const EventDetailView = ({ event, onBack }: { event: Event, onBack: () => void }
 
       {(event.image || event.video) && (
         <div className="space-y-6">
-          {event.video && getYoutubeId(event.video) && (
+          {event.video && approvedYoutubeId(event.video) && (
             <div className="w-full rounded-3xl overflow-hidden shadow-2xl bg-slate-900/5 aspect-video">
-              <iframe 
-                src={`https://www.youtube.com/embed/${getYoutubeId(event.video)}`}
-                title={event.title}
-                className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                allowFullScreen
-              />
+              <a className="flex h-full items-center justify-center font-bold" href={`https://www.youtube.com/watch?v=${approvedYoutubeId(event.video)}`} target="_blank" rel="noopener noreferrer">Voir la vidéo sur YouTube</a>
             </div>
           )}
           {event.image && (
             <div className="w-full rounded-3xl overflow-hidden shadow-2xl bg-slate-900/5">
               <img 
                 id={`event-detail-img-${event.id}`}
-                src={optimizeImage(event.image, 1200, 'contain')} 
+                onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(event.image, 1200, 'contain')} 
                 alt={event.title}
                 className="w-full h-auto max-h-[80vh] object-contain mx-auto block"
                 referrerPolicy="no-referrer"
@@ -796,7 +791,7 @@ const getConfiguredPaymentMethods = (settings: SiteSettings): Record<string, boo
   const configured: Record<string, boolean> = {};
   Object.entries(settings.activePaymentMethods || {}).forEach(([method, enabled]) => {
     const link = settings.paymentLinks?.[method as keyof NonNullable<SiteSettings['paymentLinks']>];
-    configured[method] = Boolean(enabled && typeof link === 'string' && /^https:\/\//i.test(link.trim()));
+    configured[method] = Boolean(enabled && httpsUrl(link));
   });
   return configured;
 };
@@ -1204,7 +1199,7 @@ const WebTVView = ({ videos, onVideoClick, channelUrl }: { videos: WebTV[], onVi
             >
               <div className="relative aspect-video">
                 <img 
-                  src={optimizeImage(video.thumbnail || '', 800)} 
+                  onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(video.thumbnail || '', 800)} 
                   alt={video.title}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                   referrerPolicy="no-referrer"
@@ -1261,7 +1256,7 @@ const ReadAlso = ({ currentArticle, articles, onArticleClick, onAuthorClick }: {
           >
             <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0">
               <img 
-                src={optimizeImage(article.image, 200)} 
+                onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(article.image, 200)} 
                 alt={article.title} 
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
                 referrerPolicy="no-referrer" 
@@ -1728,7 +1723,7 @@ const RecommendedForYou = ({ articles, history, onArticleClick, onAuthorClick }:
           {recommended.map(a => (
             <div key={a.id} onClick={() => onArticleClick(a)} className="flex gap-4 group cursor-pointer" id={`rec-article-${a.id}`}>
                <div className="w-24 h-24 shrink-0 rounded-2xl overflow-hidden bg-slate-100">
-                  <img src={optimizeImage(a.image || "", 200)} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
+                  <img onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(a.image || "", 200)} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
                </div>
                <div className="space-y-1">
                   <Badge category={a.category}>{a.category}</Badge>
@@ -1898,54 +1893,18 @@ const SplashScreen = ({ isDarkMode }: { isDarkMode: boolean }) => {
 };
 
 export default function App() {
-  const [currentView, setCurrentView] = useState<'home' | 'article' | 'search' | 'donate' | 'about' | 'privacy' | 'terms' | 'contact' | 'cookies' | 'event' | 'all-events' | 'admin' | 'admin-login' | 'webtv' | 'profile' | 'classifieds' | 'live-blog' | 'author-profile' | 'authors' | 'unsubscribe'>(() => {
-    return (localStorage.getItem('akwaba_current_view') as any) || 'home';
+  const [currentView, setCurrentView] = useState<'home' | 'article' | 'search' | 'donate' | 'about' | 'privacy' | 'legal' | 'terms' | 'contact' | 'cookies' | 'event' | 'all-events' | 'admin' | 'admin-login' | 'webtv' | 'profile' | 'classifieds' | 'live-blog' | 'author-profile' | 'authors' | 'unsubscribe'>(() => {
+    return 'home';
   });
 
-  const [selectedArticle, setSelectedArticle] = useState<Article | null>(() => {
-    const savedId = localStorage.getItem('akwaba_selected_article_id');
-    if (savedId) {
-      const savedArticles = localStorage.getItem('akwaba_admin_articles');
-      try {
-        const articles = savedArticles ? JSON.parse(savedArticles) : MOCK_ARTICLES;
-        return articles.find((a: Article) => a.id === savedId) || null;
-      } catch {
-        return MOCK_ARTICLES.find(a => a.id === savedId) || null;
-      }
-    }
-    return null;
-  });
+  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [selectedAuthor, setSelectedAuthor] = useState<Author | null>(null);
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
-    return localStorage.getItem('akwaba_is_admin') === 'true';
-  });
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState<FirebaseUser | null>(null);
   const [isAuthChecked, setIsAuthChecked] = useState(false);
   const [editingArticle, setEditingArticle] = useState<Article | null>(null);
-  const [adminArticles, setAdminArticles] = useState<Article[]>(() => {
-    try {
-      const saved = localStorage.getItem('akwaba_admin_articles');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return Array.isArray(parsed) && parsed.length > 0 ? parsed : MOCK_ARTICLES;
-      }
-      return MOCK_ARTICLES;
-    } catch {
-      return MOCK_ARTICLES;
-    }
-  });
-  const [adminEvents, setAdminEvents] = useState<Event[]>(() => {
-    try {
-      const saved = localStorage.getItem('akwaba_admin_events');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return Array.isArray(parsed) && parsed.length > 0 ? parsed : MOCK_EVENTS;
-      }
-      return MOCK_EVENTS;
-    } catch {
-      return MOCK_EVENTS;
-    }
-  });
+  const [adminArticles, setAdminArticles] = useState<Article[]>(MOCK_ARTICLES);
+  const [adminEvents, setAdminEvents] = useState<Event[]>(MOCK_EVENTS);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [adminPolls, setAdminPolls] = useState<Poll[]>([]);
   const [editingPoll, setEditingPoll] = useState<Poll | null>(null);
@@ -1988,21 +1947,21 @@ export default function App() {
   const [userPoints, setUserPoints] = useState(0);
   const [activeNotification, setActiveNotification] = useState<string | {message: string, type: 'success' | 'urgent' | 'info'} | null>(null);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>({
-    aboutText: "Akwaba Info est votre source de référence pour l'actualité en Afrique et dans le monde.",
-    email: "contact@akwabainfo.com",
-    phone: "+225 00 00 00 00",
-    address: "Abidjan, Côte d'Ivoire",
-    facebookUrl: "https://facebook.com",
-    twitterUrl: "https://twitter.com",
-    instagramUrl: "https://instagram.com",
-    tiktokUrl: "https://tiktok.com",
-    linkedinUrl: "https://linkedin.com",
-    youtubeUrl: "https://youtube.com",
+    aboutText: '',
+    email: "",
+    phone: "",
+    address: "",
+    facebookUrl: "",
+    twitterUrl: "",
+    instagramUrl: "",
+    tiktokUrl: "",
+    linkedinUrl: "",
+    youtubeUrl: "",
     categories: ['À la une', 'Urgent', 'Politique', 'Économie', 'Science', 'Santé', 'Culture', 'Histoire', 'Sport', 'Afrique', 'Monde', 'Tech'],
     maintenanceMode: false,
     urgentBannerActive: false,
     urgentBannerText: "",
-    flashNews: "Côte d’Ivoire : le gouvernement annonce le renforcement des actions en faveur des jeunes (5 décembre).;Côte d’Ivoire–Bénin : échanges d’expériences autour de la coopération agricole.;Daoukro : des infrastructures hospitalières modernisées et un plateau technique renforcé.;Côte d’Ivoire : 341 accidents de la circulation recensés du 1er au 3 décembre ; les autorités appellent à la prudence.;Ligue des champions de la CAF : le Zamalek s’impose 1-0 face au MC Alger (résultat rapporté le 5 décembre).",
+    flashNews: "",
     // Donations & Premium
     donationAmounts: [5000, 10000, 25000],
     donationPaymentMethods: ['PayPal', 'Orange Money', 'Wave', 'MTN', 'Moov', 'Stripe', 'Flutterwave'],
@@ -2027,7 +1986,8 @@ export default function App() {
       orangeMoney: "",
       mtn: "",
       moov: "",
-      wave: ""
+      wave: "",
+      revolut: ""
     },
     premiumDurationMonths: 1
   });
@@ -2037,58 +1997,28 @@ export default function App() {
   const [classifieds, setClassifieds] = useState<Classified[]>([]);
   const [liveBlogs, setLiveBlogs] = useState<LiveBlog[]>([]);
   const [activeLiveBlog, setActiveLiveBlog] = useState<LiveBlog | null>(null);
-  const [exchangeRates, setExchangeRates] = useState<any>({
-    "EUR/XOF": 655.95,
-    "USD/XOF": 612.45,
-    "GBP/XOF": 774.20,
-    "NGN/XOF": 0.42
-  });
-  const [activePoll, setActivePoll] = useState<Poll | null>({
-    id: 'poll-1',
-    question: "Pensez-vous que la technologie peut transformer l'éducation en Afrique ?",
-    options: [
-      { id: '1', text: "Oui, absolument", votes: 450 },
-      { id: '2', text: "Peut-être, avec des moyens", votes: 230 },
-      { id: '3', text: "Non, pas encore", votes: 120 }
-    ],
-    startDate: new Date().toISOString(),
-    active: true
-  });
+  const [activePoll, setActivePoll] = useState<Poll | null>(null);
   const [hasVoted, setHasVoted] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [showNotificationCenter, setShowNotificationCenter] = useState(false);
   const unreadNotifsCount = notifications.filter(n => !n.read).length;
 
   // Persist important state
-  useEffect(() => {
-    localStorage.setItem('akwaba_current_view', currentView);
-  }, [currentView]);
+
+
+
 
   useEffect(() => {
-    localStorage.setItem('akwaba_is_admin', isAdminAuthenticated.toString());
-  }, [isAdminAuthenticated]);
-
-  useEffect(() => {
-    localStorage.setItem('akwaba_admin_articles', JSON.stringify(adminArticles));
-  }, [adminArticles]);
-
-  useEffect(() => {
-    localStorage.setItem('akwaba_admin_events', JSON.stringify(adminEvents));
-  }, [adminEvents]);
-
-  useEffect(() => {
-    if (selectedArticle) {
-      localStorage.setItem('akwaba_selected_article_id', selectedArticle.id);
-    } else {
-      localStorage.removeItem('akwaba_selected_article_id');
+    for (const key of ['akwaba_is_admin', 'akwaba_admin_articles', 'akwaba_admin_events', 'akwaba_selected_article_id', 'akwaba_current_view']) {
+      localStorage.removeItem(key);
     }
-  }, [selectedArticle]);
+  }, []);
 
   useEffect(() => {
     if (isAdminAuthenticated) {
       SupabaseService.getPolls().then(setAdminPolls).catch(console.error);
       SupabaseService.getLiveBlogs().then(setAdminLiveBlogs).catch(console.error);
-      SupabaseService.getWebTV().then(setAdminWebTV).catch(console.error);
+
       SupabaseService.getAdminStats()
         .then(setAdminStats)
         .catch(err => {
@@ -2102,7 +2032,7 @@ export default function App() {
     // Sync active poll for public view
     if (adminPolls.length > 0) {
       const latestActive = adminPolls.find(p => p.active);
-      if (latestActive) setActivePoll(latestActive);
+      setActivePoll(latestActive || null);
     }
   }, [adminPolls]);
 
@@ -2208,13 +2138,7 @@ export default function App() {
     localStorage.setItem('akwaba_user_likes', JSON.stringify(Array.from(userLikedArticles)));
   }, [userLikedArticles]);
 
-  useEffect(() => {
-    localStorage.setItem('akwaba_admin_articles', JSON.stringify(adminArticles));
-  }, [adminArticles]);
 
-  useEffect(() => {
-    localStorage.setItem('akwaba_admin_events', JSON.stringify(adminEvents));
-  }, [adminEvents]);
 
   const currentViewRef = useRef(currentView);
   useEffect(() => {
@@ -2255,14 +2179,11 @@ export default function App() {
         }
         
         // Admin Detection (Allowing both variants to prevent lockout)
-        const isAdminEmail = 
-          user.email === 'akwabanewsinfo@gmail.com' || 
-          user.email === 'kwabanewsinfo@gmail.com' ||
-          user.email === 'rikutotraore@gmail.com';
+        const isAdminEmail = user.email === 'akwabanewsinfo@gmail.com' && Boolean(user.email_confirmed_at);
         
         if (isAdminEmail) {
           setIsAdminAuthenticated(true);
-          localStorage.setItem('akwaba_is_admin', 'true');
+
           
           // Auto-redirect admin to dashboard if they are on login page or just arriving via magic link/new session
           const isMagicLinkRedirect = window.location.hash.includes('access_token=') || window.location.search.includes('code=');
@@ -2273,12 +2194,12 @@ export default function App() {
           }
         } else {
           setIsAdminAuthenticated(false);
-          localStorage.setItem('akwaba_is_admin', 'false');
+
         }
       } else {
         setCurrentUser(null);
         setIsAdminAuthenticated(false);
-        localStorage.setItem('akwaba_is_admin', 'false');
+
       }
       setIsAuthChecked(true);
     });
@@ -2322,6 +2243,8 @@ export default function App() {
       }
     };
     fetchData();
+    SupabaseService.getWebTV().then(setAdminWebTV).catch(console.error);
+    SupabaseService.getActivePoll().then(setActivePoll).catch(console.error);
 
     // Safety fallback for auth and cloud loading
     const safetyTimer = setTimeout(() => {
@@ -2492,13 +2415,13 @@ export default function App() {
         id: msgId,
         userId: currentUser?.uid || `visitor-${Date.now()}`,
         userName: contactForm.name,
-        content: `MESSAGE CONTACT: ${contactForm.message}`,
+        content: `MESSAGE CONTACT (réponse : ${contactForm.email}): ${contactForm.message}`,
         date: new Date().toISOString(),
         isAdmin: false
       };
       await SupabaseService.sendSupportMessage(message);
       setContactForm({ name: '', email: '', message: '' });
-      setActiveNotification("Message envoyé ! Nous vous répondrons par email.");
+      setActiveNotification("Message enregistré. La rédaction pourra vous répondre à l’adresse indiquée.");
     } catch (error) {
        console.error(error);
        alert("Erreur lors de l'envoi.");
@@ -2658,7 +2581,7 @@ export default function App() {
 
     const configuredMethods = getConfiguredPaymentMethods(siteSettings);
     const payLink = siteSettings.paymentLinks?.[method as keyof NonNullable<SiteSettings['paymentLinks']>];
-    if (!configuredMethods[method] || !payLink || !/^https:\/\//i.test(payLink.trim())) {
+    if (!configuredMethods[method] || !httpsUrl(payLink)) {
       setActiveNotification({ message: "Ce moyen de paiement n'est pas encore configuré. Aucun abonnement n'a été créé.", type: 'urgent' });
       return;
     }
@@ -2674,7 +2597,7 @@ export default function App() {
         'pending'
       );
       setActiveNotification({ message: "Demande enregistrée. Redirection vers le prestataire ; l'abonnement sera activé après confirmation serveur du paiement.", type: 'info' });
-      window.location.assign(payLink);
+      window.location.assign(httpsUrl(payLink)!.href);
     } catch (error) {
       console.error("Subscription initialization failed:", error);
       setActiveNotification({ message: "Impossible d'initialiser l'abonnement. Aucun paiement n'a été confirmé.", type: 'urgent' });
@@ -2710,7 +2633,7 @@ export default function App() {
   };
 
   const handleShareArticle = (article: Article, platform?: 'twitter' | 'facebook' | 'whatsapp') => {
-    const url = window.location.href; // In real app, this would be the specific article URL
+    const url = articleUrl(window.location.href, article.slug);
     const text = `Découvrez cet article sur Akwaba Info : ${article.title}`;
     
     if (platform === 'twitter') {
@@ -3017,21 +2940,74 @@ export default function App() {
 
    const categories = siteSettings.categories || ['À la une', 'Politique', 'Économie', 'Science', 'Santé', 'Culture', 'Histoire', 'Sport'];
  
-  const visibleArticles = isAdminAuthenticated 
-    ? adminArticles 
-    : adminArticles.filter(a => {
-        const isPublished = a.status === 'published';
-        const isNotScheduled = !a.scheduledAt || new Date(a.scheduledAt) <= new Date();
-        return isPublished && isNotScheduled;
-      });
+  const visibleArticles = adminArticles.filter(a => isPublicEntry(a));
+  const visibleEvents = adminEvents.filter(e => isPublicEntry(e));
 
-  const visibleEvents = isAdminAuthenticated 
-    ? adminEvents 
-    : adminEvents.filter(e => {
-        const isPublished = e.status === 'published';
-        const isNotScheduled = !e.scheduledAt || new Date(e.scheduledAt) <= new Date();
-        return isPublished && isNotScheduled;
+  useEffect(() => {
+    const restoreArticle = () => {
+      const slug = articleSlugFromUrl(window.location.href);
+      if (!slug) {
+        setSelectedArticle(null);
+        setCurrentView(view => view === 'article' ? 'home' : view);
+        return;
+      }
+      const found = adminArticles.find(a => a.slug === slug && isPublicEntry(a));
+      setSelectedArticle(found || null);
+      setCurrentView(found ? 'article' : 'home');
+    };
+    restoreArticle();
+    window.addEventListener('popstate', restoreArticle);
+    return () => window.removeEventListener('popstate', restoreArticle);
+  }, [adminArticles]);
+
+  useEffect(() => {
+    const article = currentView === 'article' && selectedArticle && isPublicEntry(selectedArticle) ? selectedArticle : null;
+    const title = article ? (article.seoTitle || article.title) + ' | Akwaba Info' : 'Akwaba Info - L’info du monde en un clic';
+    const description = article?.seoDescription || article?.excerpt || 'Actualité africaine et mondiale : des faits, des sources et du contexte.';
+    const canonical = article ? articleUrl('https://akwaba-infos.fr/', article.slug) : 'https://akwaba-infos.fr/';
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', title);
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonical);
+    document.querySelector('meta[property="og:type"]')?.setAttribute('content', article ? 'article' : 'website');
+    // Never carry an unrelated article's social image across navigation.
+    const image = article?.image ? httpsUrl(article.image.startsWith('/') ? 'https://akwaba-infos.fr' + article.image : article.image) : null;
+    for (const [property, value] of [['og:image', image?.href], ['og:image:alt', image ? article?.title : undefined]] as const) {
+      let tag = document.querySelector<HTMLMetaElement>(`meta[property="${property}"]`);
+      if (!value) { tag?.remove(); continue; }
+      if (!tag) { tag = document.createElement('meta'); tag.setAttribute('property', property); document.head.appendChild(tag); }
+      tag.content = value;
+    }
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical);
+    const oldSchema = document.getElementById('article-schema');
+    oldSchema?.remove();
+    if (article) {
+      const schema = document.createElement('script');
+      schema.id = 'article-schema';
+      schema.type = 'application/ld+json';
+      const date = Date.parse(article.date);
+      schema.textContent = JSON.stringify({
+        '@context': 'https://schema.org', '@type': 'NewsArticle',
+        headline: article.title, description, mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+        url: canonical, inLanguage: 'fr', articleSection: article.category,
+        ...(Number.isFinite(date) ? { datePublished: article.date } : {}),
+        ...(image ? { image: [image.href] } : {}),
+        ...(article.author ? { author: { '@type': article.author.toLowerCase().includes('rédaction') || article.author.toLowerCase().includes('équipe') ? 'Organization' : 'Person', name: article.author } } : {}),
+        publisher: { '@type': 'Organization', name: 'Akwaba Info', url: 'https://akwaba-infos.fr/' }
       });
+      document.head.appendChild(schema);
+    }
+  }, [currentView, selectedArticle]);
+
+  const clearArticleUrl = () => {
+    const url = new URL(window.location.href);
+    if (articleSlugFromUrl(url.href)) {
+      url.searchParams.delete('article');
+      url.pathname = '/';
+      window.history.pushState({}, '', url);
+    }
+  };
 
   const filteredArticles = activeCategory === 'À la une' 
     ? visibleArticles 
@@ -3042,7 +3018,7 @@ export default function App() {
       await auth.signOut();
       setCurrentUser(null);
       setIsAdminAuthenticated(false);
-      localStorage.setItem('akwaba_is_admin', 'false');
+
       setActiveNotification("Déconnexion réussie");
     } catch (error) {
       console.error("Logout error:", error);
@@ -3142,6 +3118,8 @@ export default function App() {
   const displayedSearchResults = searchResults.slice(0, visibleSearchCount);
 
   const handleArticleClick = async (article: Article) => {
+    if (!isPublicEntry(article)) return;
+    window.history.pushState({}, '', articleUrl(window.location.href, article.slug));
     setSelectedArticle(article);
     setCurrentView('article');
     setIsMenuOpen(false);
@@ -3168,6 +3146,7 @@ export default function App() {
   };
 
   const handleAuthorClick = (authorName: string) => {
+    clearArticleUrl();
     const author = MOCK_AUTHORS.find(a => a.name === authorName);
     if (author) {
       setSelectedAuthor(author);
@@ -3179,9 +3158,9 @@ export default function App() {
        const fallbackAuthor: Author = {
          id: `author-${Date.now()}`,
          name: authorName,
-         role: authorName.includes('Rédaction') ? 'Rédaction' : 'Journaliste',
-         bio: `${authorName} est un contributeur passionné par l'actualité africaine chez Akwaba Info.`,
-         image: `https://api.dicebear.com/7.x/avataaars/svg?seed=${authorName}`,
+         role: authorName.includes('Rédaction') ? 'Rédaction' : 'Signature de l’article',
+         bio: "Aucune biographie vérifiée n’est disponible.",
+         image: "",
          socials: {},
          specialties: ['Actualité']
        };
@@ -3193,6 +3172,7 @@ export default function App() {
   };
 
   const handleEventClick = (event: Event) => {
+    clearArticleUrl();
     setSelectedEvent(event);
     setCurrentView('event');
     setIsMenuOpen(false);
@@ -3200,6 +3180,7 @@ export default function App() {
   };
 
   const handleCategoryClick = (cat: string) => {
+    clearArticleUrl();
     setActiveCategory(cat);
     setCurrentView('home');
     setSelectedArticle(null);
@@ -3209,8 +3190,9 @@ export default function App() {
   };
 
   const navigateTo = (view: typeof currentView) => {
+    clearArticleUrl();
     setCurrentView(view);
-    localStorage.setItem('akwaba_current_view', view);
+
     setSelectedArticle(null);
     setSelectedEvent(null);
     setSelectedAuthor(null);
@@ -3227,6 +3209,7 @@ export default function App() {
   }, []);
 
   const goHome = () => {
+    clearArticleUrl();
     setCurrentView('home');
     setSelectedArticle(null);
     setSelectedEvent(null);
@@ -3242,17 +3225,22 @@ export default function App() {
     restDelta: 0.001
   });
 
-  const FLASH_NEWS = (siteSettings.flashNews || '')
-    .split(';')
-    .map(item => item.trim())
-    .filter(Boolean);
+  const FLASH_NEWS = [...visibleArticles]
+    .filter(article => {
+      const age = Date.now() - new Date(article.date).getTime();
+      return Number.isFinite(age) && age >= 0 && age <= 48 * 60 * 60 * 1000;
+    })
+    .sort((a, b) => Number(b.category === 'Urgent') - Number(a.category === 'Urgent') || new Date(b.date).getTime() - new Date(a.date).getTime())
+    .map(article => article.title.trim())
+    .filter((title, index, titles) => Boolean(title) && titles.indexOf(title) === index)
+    .slice(0, 10);
 
-  const trendingArticles = [...adminArticles]
+  const trendingArticles = [...visibleArticles]
     .filter(article => {
       const articleDate = new Date(article.date);
       const now = new Date();
       const diffInHours = (now.getTime() - articleDate.getTime()) / (1000 * 60 * 60);
-      return diffInHours <= 48; // Last 48 hours
+      return diffInHours >= 0 && diffInHours <= 48; // Last 48 hours
     })
     .sort((a, b) => {
       const likesA = (a.likes || 0) + (articleLikes[a.id] || 0);
@@ -3314,7 +3302,8 @@ export default function App() {
         "min-h-screen transition-colors duration-300 african-pattern pb-16 lg:pb-0",
         isDarkMode ? "bg-slate-950 text-white" : "bg-[#F5F1EB] text-slate-900"
       )}>
-      <FlashInfo articles={FLASH_NEWS} />
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[120] focus:bg-white focus:text-slate-900 focus:p-4">Aller au contenu</a>
+      {FLASH_NEWS.length > 0 && <FlashInfo articles={FLASH_NEWS} />}
       
       {/* Active Notification Toast */}
       <AnimatePresence>
@@ -3377,14 +3366,14 @@ export default function App() {
                 <h3 className="font-display font-bold text-lg">Respect de votre vie privée</h3>
               </div>
               <p className="text-sm text-slate-500 leading-relaxed">
-                Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic et vous proposer des contenus adaptés.
+                Vous pouvez refuser les usages facultatifs. La publicité est désactivée ; les réglages essentiels restent disponibles.
               </p>
               <div className="flex gap-3">
                 <button
                   onClick={() => handleCookieConsent(true)}
                   className="flex-1 bg-primary text-white py-3 rounded-xl text-sm font-bold hover:bg-primary/90 transition-colors"
                 >
-                  Accepter tout
+                  Accepter les usages facultatifs
                 </button>
                 <button
                   onClick={() => handleCookieConsent(false)}
@@ -3743,7 +3732,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-6 md:py-10">
+      <main id="main-content" tabIndex={-1} className="max-w-7xl mx-auto px-4 py-6 md:py-10">
         <AnimatePresence mode="wait">
           {isLoading ? (
             <motion.div 
@@ -3790,7 +3779,7 @@ export default function App() {
               {activeCategory === 'À la une' && visibleArticles.length > 0 && (
                 <section className="space-y-10">
                   <HeroSlideshow 
-                    articles={visibleArticles.slice(0, 3)} 
+                    articles={visibleArticles.slice(0, 3)}
                     onArticleClick={handleArticleClick} 
                     onBookmark={handleBookmarkArticle}
                     bookmarkedIds={userBookmarkedArticles}
@@ -3948,13 +3937,13 @@ export default function App() {
           ) : currentView === 'author-profile' && selectedAuthor ? (
             <AuthorProfile 
               author={selectedAuthor} 
-              articles={adminArticles.filter(a => a.author === selectedAuthor.name)} 
+              articles={visibleArticles.filter(a => a.author === selectedAuthor.name)}
               onBack={goHome} 
               onArticleClick={handleArticleClick}
               isFollowing={userFollowedAuthors.has(selectedAuthor.name)}
               onFollow={handleFollowAuthor}
             />
-          ) : currentView === 'article' && selectedArticle ? (
+          ) : currentView === 'article' && selectedArticle && isPublicEntry(selectedArticle) ? (
             <motion.div 
               key="article"
               initial={{ opacity: 0, y: 20 }}
@@ -3971,6 +3960,15 @@ export default function App() {
                 <h1 className="text-2xl md:text-4xl font-display font-black leading-[1.1] tracking-tight text-slate-900">
                   {selectedArticle.title}
                 </h1>
+              <aside aria-label="Responsabilité éditoriale" className="my-6 rounded-xl border border-slate-200 p-4 text-left">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Responsabilité éditoriale</p>
+                <button type="button" className="mt-2 font-bold text-lg text-left hover:underline" onClick={() => handleAuthorClick('Mohamed Lamine Diakité')}>Mohamed Lamine Diakité — Fondateur et rédacteur en chef</button>
+                <details className="mt-2">
+                  <summary className="cursor-pointer font-bold">Biographie du responsable éditorial</summary>
+                  <p className="mt-2 text-sm">Écrivain, auteur du roman Les Affres de la réussite, enseignant de lettres et titulaire de deux masters obtenus à l’Université Félix Houphouët-Boigny et à l’Université Paris-Est Créteil. Son parcours professionnel s’inscrit entre la Côte d’Ivoire et la France.</p>
+                  <p className="mt-2 text-xs">Cette mention identifie le responsable éditorial du média et ne remplace pas le crédit de l’auteur de l’article.</p>
+                </details>
+              </aside>
                 {selectedArticle.tags && selectedArticle.tags.length > 0 && (
                   <div className="flex flex-wrap justify-center gap-2 mt-2">
                     {selectedArticle.tags.map(tag => (
@@ -4009,6 +4007,8 @@ export default function App() {
                 </div>
               </div>
 
+
+
               {selectedArticle.audioUrl && (
                 <div className="bg-slate-900 rounded-[30px] p-6 text-white shadow-2xl border border-white/10 mt-8 mb-4">
                   <div className="flex items-center gap-6">
@@ -4029,21 +4029,16 @@ export default function App() {
 
               {(selectedArticle.image || selectedArticle.video) && (
                 <div className="space-y-6">
-                  {selectedArticle.video && getYoutubeId(selectedArticle.video) && (
+                  {selectedArticle.video && approvedYoutubeId(selectedArticle.video) && (
                     <div className="w-full rounded-3xl overflow-hidden shadow-2xl bg-slate-900/5 aspect-video">
-                      <iframe 
-                        src={`https://www.youtube.com/embed/${getYoutubeId(selectedArticle.video)}`}
-                        title={selectedArticle.title}
-                        className="w-full h-full"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                        allowFullScreen
-                      />
+                      <a className="flex h-full items-center justify-center font-bold" href={`https://www.youtube.com/watch?v=${approvedYoutubeId(selectedArticle.video)}`} target="_blank" rel="noopener noreferrer">Voir la vidéo sur YouTube</a>
                     </div>
                   )}
                   {selectedArticle.image && (
-                    <div className="w-full rounded-3xl overflow-hidden shadow-2xl bg-slate-900/5">
+                    <div key={selectedArticle.image} className="w-full rounded-3xl overflow-hidden shadow-2xl bg-slate-900/5">
                       <img 
                         id={`article-detail-img-${selectedArticle.id}`}
+                        onError={(event) => { const wrapper = event.currentTarget.parentElement; if (wrapper) wrapper.style.display = "none"; }}
                         src={optimizeImage(selectedArticle.image, 1200)} 
                         alt={selectedArticle.title}
                         className="w-full h-auto max-h-[80vh] object-contain mx-auto block"
@@ -4061,7 +4056,7 @@ export default function App() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-10">
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-10">
                 <div className="space-y-8">
                   <div className="flex flex-col gap-6">
                     <AudioPlayer article={selectedArticle} />
@@ -4077,13 +4072,20 @@ export default function App() {
                   </div>
                   <GoogleAd className="mb-8" />
                   
-                  <div className="markdown-body text-base md:text-lg leading-relaxed relative">
+                  <div className="markdown-body min-w-0 [overflow-wrap:anywhere] text-base md:text-lg leading-relaxed relative">
                     {(() => {
                       const isPremiumArticle = selectedArticle.isPremium;
                       const hasAccess = !isPremiumArticle || (currentUser && currentUser.isPremium);
                       
                       const content = selectedArticle.content || '';
-                      const paragraphs = content.split('\n\n');
+                      const blocks = content.split(/\n\s*\n/);
+                      const referencePattern = /^(?:\s*\*\*)?\s*(?:Sources?\s*:|Photo d[’']illustration\s*:|Crédit(?:s)? photographique(?:s)?\s*:|https?:\/\/)/i;
+                      let cutoff = blocks.length;
+                      while (cutoff > 0 && referencePattern.test(blocks[cutoff - 1])) cutoff--;
+                      const body = blocks.slice(0, cutoff).join('\n\n');
+                      const references = blocks.slice(cutoff).join('\n\n').replace(/https:\/\/[^\s<>()\]]+/g, (url, offset, original) => original[offset - 1] === '(' ? url : '[Consulter le lien](' + url + ')');
+                      const referenceFooter = references ? <section aria-label="Sources et crédits" className="mt-8 border-t border-slate-200 pt-3 text-xs font-normal text-slate-600 [overflow-wrap:anywhere] [&_p]:!text-xs [&_p]:!font-normal [&_p]:!leading-relaxed [&_a]:underline"><h2 className="!text-xs !font-semibold">Sources et crédits</h2><ReactMarkdown>{references}</ReactMarkdown></section> : null;
+                      const paragraphs = body.split('\n\n');
 
                       if (!hasAccess && paragraphs.length > 2) {
                         return (
@@ -4122,20 +4124,22 @@ export default function App() {
                             <ReactMarkdown>{paragraphs.slice(2, 4).join('\n\n')}</ReactMarkdown>
                             <ReadAlso 
                               currentArticle={selectedArticle} 
-                              articles={adminArticles} 
+                              articles={visibleArticles}
                               onArticleClick={handleArticleClick} 
                               onAuthorClick={handleAuthorClick}
                             />
                             <ReactMarkdown>{paragraphs.slice(4).join('\n\n')}</ReactMarkdown>
+                            {referenceFooter}
                           </>
                         );
                       }
                       return (
                         <>
-                          <ReactMarkdown>{content}</ReactMarkdown>
+                          <ReactMarkdown>{body}</ReactMarkdown>
+                          {referenceFooter}
                           <ReadAlso 
                             currentArticle={selectedArticle} 
-                            articles={adminArticles} 
+                            articles={visibleArticles}
                             onArticleClick={handleArticleClick} 
                             onAuthorClick={handleAuthorClick}
                           />
@@ -4144,7 +4148,7 @@ export default function App() {
                     })()}
 
                     <RecommendedForYou 
-                      articles={adminArticles} 
+                      articles={visibleArticles}
                       history={(currentUser as any)?.history || []} 
                       onArticleClick={handleArticleClick} 
                       onAuthorClick={handleAuthorClick}
@@ -4154,8 +4158,8 @@ export default function App() {
                   <GoogleAd className="my-8" label="Publicité ciblée" />
 
                   {selectedArticle.source && (
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-400 italic bg-slate-50 p-4 rounded-xl border border-dotted border-slate-200">
-                      <Globe size={14} /> Source : {selectedArticle.source}
+                    <div className="flex items-start gap-2 text-xs font-normal text-slate-600 border-t border-slate-200 pt-3">
+                      <Globe size={14} /> <span className="min-w-0 break-words text-xs font-normal">Source : {selectedArticle.source.split(/(https:\/\/[^\s<>()]+)/g).map((part, i) => httpsUrl(part) ? <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="underline">Consulter la source</a> : <React.Fragment key={i}>{part}</React.Fragment>)}</span>
                     </div>
                   )}
 
@@ -4385,8 +4389,8 @@ export default function App() {
 
                 <aside className="hidden lg:block space-y-8">
                   <div className="sticky top-24 space-y-8">
-                    <ExchangeRatesWidget rates={exchangeRates} />
                     
+
                     {(selectedArticle.category === 'En Direct' || selectedArticle.tags?.includes('Live')) && (
                       <LiveChat articleId={selectedArticle.id} user={currentUser} />
                     )}
@@ -4423,10 +4427,10 @@ export default function App() {
 
                     <div className="space-y-4">
                       <h4 className="font-black text-xs uppercase tracking-wider text-slate-400">Articles Similaires</h4>
-                      {adminArticles.filter(a => a.id !== selectedArticle.id && a.category === selectedArticle.category).slice(0, 3).map(article => (
+                      {visibleArticles.filter(a => a.id !== selectedArticle.id && a.category === selectedArticle.category).slice(0, 3).map(article => (
                         <div key={article.id} onClick={() => handleArticleClick(article)} className="cursor-pointer group flex gap-3">
                           <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0">
-                            <img src={optimizeImage(article.image || '', 300)} className="w-full h-full object-cover group-hover:scale-110 transition-transform" referrerPolicy="no-referrer" />
+                            <img onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(article.image || '', 300)} className="w-full h-full object-cover group-hover:scale-110 transition-transform" referrerPolicy="no-referrer" />
                           </div>
                           <div>
                             <h5 className="font-bold text-xs leading-tight group-hover:text-primary transition-colors line-clamp-2">{article.title}</h5>
@@ -4590,8 +4594,8 @@ export default function App() {
           ) : currentView === 'profile' && currentUser ? (
             <UserProfileView 
               user={currentUser}
-              savedArticles={adminArticles.filter(a => userBookmarkedArticles.has(a.id))}
-              likedArticles={adminArticles.filter(a => userLikedArticles.has(a.id))}
+              savedArticles={visibleArticles.filter(a => userBookmarkedArticles.has(a.id))}
+              likedArticles={visibleArticles.filter(a => userLikedArticles.has(a.id))}
               followedAuthors={Array.from(userFollowedAuthors)}
               followedCategories={Array.from(userFollowedCategories)}
               badges={userBadges}
@@ -4708,22 +4712,26 @@ export default function App() {
                         }
 
                         const payLink = siteSettings.paymentLinks?.[selectedPayment as keyof NonNullable<SiteSettings['paymentLinks']>];
-                        if (!getConfiguredPaymentMethods(siteSettings)[selectedPayment] || !payLink || !/^https:\/\//i.test(payLink.trim())) {
+                        if (!getConfiguredPaymentMethods(siteSettings)[selectedPayment] || !httpsUrl(payLink)) {
                           window.alert("Ce moyen de paiement n'est pas configuré avec un lien de paiement sécurisé. Aucun paiement n'a été enregistré ni confirmé.");
                           return;
                         }
 
+                        if (!currentUser?.uid || !currentUser?.email) {
+                          handleUserLogin();
+                          return;
+                        }
                         try {
                           // A redirect is not proof of payment. Keep the attempt pending.
                           await SupabaseService.recordTransaction(
-                            currentUser?.uid || 'anonymous',
-                            currentUser?.email || 'visiteur@anonyme.com',
+                            currentUser.uid,
+                            currentUser.email,
                             amountVal,
                             selectedPayment,
                             'donation',
                             'pending'
                           );
-                          window.location.href = payLink;
+                          window.location.href = httpsUrl(payLink)!.href;
                         } catch (error) {
                           console.error('Donation attempt could not be recorded:', error);
                           window.alert("Impossible d'initialiser le don. Aucun paiement n'a été confirmé.");
@@ -4731,7 +4739,7 @@ export default function App() {
                       }}
                       className="w-full bg-slate-900 text-white py-6 rounded-3xl font-black text-lg shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3"
                     >
-                      CONFIRMER MON DON DE {selectedAmount} F
+                      CONTINUER VERS LE PRESTATAIRE
                       <Heart size={20} fill="currentColor" />
                     </button>
                   </div>
@@ -4746,24 +4754,9 @@ export default function App() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.4 }}
             >
-            <WebTVView videos={adminWebTV} channelUrl={siteSettings.youtubeUrl} onVideoClick={async (v) => {
-              const mockArticle: Article = {
-                  id: v.id,
-                  title: v.title,
-                  content: v.description,
-                  video: v.videoUrl,
-                  image: v.thumbnail,
-                  category: v.category,
-                  date: v.date,
-                  author: "Web TV",
-                  views: v.views,
-                  likes: 0,
-                  slug: v.id,
-                  excerpt: v.description.substring(0, 100),
-                  readingTime: "5 min",
-                  status: 'published'
-              };
-              handleArticleClick(mockArticle);
+            <WebTVView videos={adminWebTV.filter(v => approvedYoutubeId(v.videoUrl) && !v.isPremium)} channelUrl={socialUrl(siteSettings.youtubeUrl, ['youtube.com', 'www.youtube.com'])} onVideoClick={v => {
+              const id = approvedYoutubeId(v.videoUrl);
+              if (id) window.open(`https://www.youtube.com/watch?v=${id}`, '_blank', 'noopener,noreferrer');
             }} />
             </motion.div>
           ) : currentView === 'about' ? (
@@ -4785,6 +4778,13 @@ export default function App() {
                 </ReactMarkdown>
               </div>
             </motion.div>
+          ) : currentView === 'legal' ? (
+            <section className="max-w-3xl mx-auto py-10 space-y-6">
+              <h1 className="text-4xl font-black">Mentions légales</h1>
+              <p>Les informations relatives à l’éditeur, à la direction de publication et à l’hébergeur doivent être confirmées avant la mise en service de cette page.</p>
+              <p>Pour signaler une erreur ou une question relative aux droits, utilisez la rubrique Contact.</p>
+              <button onClick={() => navigateTo('contact')} className="text-primary underline">Contacter la rédaction</button>
+            </section>
           ) : currentView === 'privacy' ? (
             <motion.div 
               key="privacy" 
@@ -4929,7 +4929,7 @@ Dernière mise à jour : Avril 2026
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Adresse</p>
-                        <p className="font-bold">{siteSettings.address}</p>
+                        <p className="font-bold">{siteSettings.address || "Adresse non renseignée"}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
@@ -4938,7 +4938,7 @@ Dernière mise à jour : Avril 2026
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Téléphone</p>
-                        <p className="font-bold">{siteSettings.phone}</p>
+                        <p className="font-bold">{siteSettings.phone && siteSettings.phone !== "+225 00 00 00 00" ? siteSettings.phone : "Téléphone non renseigné"}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
@@ -4947,38 +4947,41 @@ Dernière mise à jour : Avril 2026
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Email</p>
-                        <p className="font-bold">{siteSettings.email}</p>
+                        <p className="font-bold">{siteSettings.email || "Email non renseigné"}</p>
                       </div>
                     </div>
                   </div>
                 </div>
                 <form onSubmit={handleContactSubmit} className="bg-white rounded-3xl p-8 shadow-xl border border-slate-100 space-y-6">
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-400 uppercase">Nom complet</label>
+                    <label className="text-xs font-bold text-slate-400 uppercase" htmlFor="contact-name">Nom complet</label>
                     <input 
                       type="text" 
                       required 
+                      id="contact-name"
                       value={contactForm.name}
                       onChange={e => setContactForm({...contactForm, name: e.target.value})}
                       className="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/50 outline-none" 
-                      placeholder="John Doe" 
+                      placeholder="Votre nom"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-400 uppercase">Email</label>
+                    <label className="text-xs font-bold text-slate-400 uppercase" htmlFor="contact-email">Email</label>
                     <input 
                       type="email" 
                       required 
+                      id="contact-email"
                       value={contactForm.email}
                       onChange={e => setContactForm({...contactForm, email: e.target.value})}
                       className="w-full bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/50 outline-none" 
-                      placeholder="john@example.com" 
+                      placeholder="Votre adresse email"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-400 uppercase">Message</label>
+                    <label className="text-xs font-bold text-slate-400 uppercase" htmlFor="contact-message">Message</label>
                     <textarea 
                       required 
+                      id="contact-message"
                       value={contactForm.message}
                       onChange={e => setContactForm({...contactForm, message: e.target.value})}
                       rows={4} 
@@ -5022,7 +5025,7 @@ Dernière mise à jour : Avril 2026
                       {event.image && (
                         <img 
                           id={`event-card-img-all-${event.id}`}
-                          src={optimizeImage(event.image, 800, 'contain')} 
+                          onError={(event) => { const img = event.currentTarget; if (img.getAttribute('src') !== 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E') img.src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22450%22%20viewBox%3D%220%200%20800%20450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23e2e8f0%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22225%22%20text-anchor%3D%22middle%22%20fill%3D%22%23475569%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%3EIllustration%20indisponible%3C%2Ftext%3E%3C%2Fsvg%3E'; }} src={optimizeImage(event.image, 800, 'contain')} 
                           alt={event.title}
                           className="w-full h-auto transition-transform duration-700 group-hover:scale-105"
                           referrerPolicy="no-referrer"
@@ -5064,6 +5067,7 @@ Dernière mise à jour : Avril 2026
                 <ArrowLeft size={14} /> Retour à l'accueil
               </button>
               <h2 className="text-4xl font-black">Politique relative aux Cookies</h2>
+              <button className="underline text-primary" onClick={() => setShowCookieBanner(true)}>Modifier mes préférences de consentement</button>
               <div className="markdown-body">
                 <ReactMarkdown>{`
 ## 1. Introduction  
@@ -5226,38 +5230,38 @@ Dernière mise à jour : Avril 2026
               </h2>
             </div>
             <p className="text-sm text-slate-500 leading-relaxed">
-              {siteSettings.aboutText.length > 200 
+              {(siteSettings.aboutText || "").length > 200
                 ? `${siteSettings.aboutText.substring(0, 197)}...` 
                 : siteSettings.aboutText}
             </p>
               <div className="flex gap-4">
-                {siteSettings.twitterUrl && (
-                  <a href={siteSettings.twitterUrl} target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 rounded-full text-slate-600 hover:bg-primary hover:text-white transition-all">
+                {socialUrl(siteSettings.twitterUrl, ['twitter.com', 'www.twitter.com', 'x.com', 'www.x.com']) && (
+                  <a href={socialUrl(siteSettings.twitterUrl, ['twitter.com', 'www.twitter.com', 'x.com', 'www.x.com'])} aria-label="X" target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 rounded-full text-slate-600 hover:bg-primary hover:text-white transition-all">
                     <Twitter size={20} />
                   </a>
                 )}
-                {siteSettings.facebookUrl && (
-                  <a href={siteSettings.facebookUrl} target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 rounded-full text-slate-600 hover:bg-primary hover:text-white transition-all">
+                {socialUrl(siteSettings.facebookUrl, ['facebook.com', 'www.facebook.com', 'm.facebook.com']) && (
+                  <a href={socialUrl(siteSettings.facebookUrl, ['facebook.com', 'www.facebook.com', 'm.facebook.com'])} aria-label="Facebook" target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 rounded-full text-slate-600 hover:bg-primary hover:text-white transition-all">
                     <Facebook size={20} />
                   </a>
                 )}
-                {siteSettings.instagramUrl && (
-                  <a href={siteSettings.instagramUrl} target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 rounded-full text-slate-600 hover:bg-primary hover:text-white transition-all">
+                {socialUrl(siteSettings.instagramUrl, ['instagram.com', 'www.instagram.com']) && (
+                  <a href={socialUrl(siteSettings.instagramUrl, ['instagram.com', 'www.instagram.com'])} aria-label="Instagram" target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 rounded-full text-slate-600 hover:bg-primary hover:text-white transition-all">
                     <Instagram size={20} />
                   </a>
                 )}
-                {siteSettings.tiktokUrl && (
-                  <a href={siteSettings.tiktokUrl} target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 rounded-full text-slate-600 hover:bg-primary hover:text-white transition-all">
+                {socialUrl(siteSettings.tiktokUrl, ['tiktok.com', 'www.tiktok.com']) && (
+                  <a href={socialUrl(siteSettings.tiktokUrl, ['tiktok.com', 'www.tiktok.com'])} aria-label="TikTok" target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 rounded-full text-slate-600 hover:bg-primary hover:text-white transition-all">
                     <Music size={20} />
                   </a>
                 )}
-                {siteSettings.linkedinUrl && (
-                  <a href={siteSettings.linkedinUrl} target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 rounded-full text-slate-600 hover:bg-primary hover:text-white transition-all">
+                {socialUrl(siteSettings.linkedinUrl, ['linkedin.com', 'www.linkedin.com']) && (
+                  <a href={socialUrl(siteSettings.linkedinUrl, ['linkedin.com', 'www.linkedin.com'])} aria-label="LinkedIn" target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 rounded-full text-slate-600 hover:bg-primary hover:text-white transition-all">
                     <Linkedin size={20} />
                   </a>
                 )}
-                {siteSettings.youtubeUrl && (
-                  <a href={siteSettings.youtubeUrl} target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 rounded-full text-slate-600 hover:bg-primary hover:text-white transition-all">
+                {socialUrl(siteSettings.youtubeUrl, ['youtube.com', 'www.youtube.com']) && (
+                  <a href={socialUrl(siteSettings.youtubeUrl, ['youtube.com', 'www.youtube.com'])} aria-label="YouTube" target="_blank" rel="noopener noreferrer" className="p-2 bg-slate-100 rounded-full text-slate-600 hover:bg-primary hover:text-white transition-all">
                     <Youtube size={20} />
                   </a>
                 )}
@@ -5268,7 +5272,7 @@ Dernière mise à jour : Avril 2026
             <h4 className="font-black text-sm uppercase tracking-widest">Catégories</h4>
             <ul className="space-y-3 text-sm text-slate-500">
               {categories.slice(1).map(cat => (
-                <li key={cat} onClick={() => handleCategoryClick(cat)} className="hover:text-primary cursor-pointer transition-colors">{cat}</li>
+                <li key={cat}><button onClick={() => handleCategoryClick(cat)} className="hover:text-primary">{cat}</button></li>
               ))}
             </ul>
           </div>
@@ -5284,10 +5288,11 @@ Dernière mise à jour : Avril 2026
           <div className="space-y-6">
               <h4 className="font-black text-sm uppercase tracking-widest">À propos</h4>
               <ul className="space-y-3 text-sm text-slate-500">
-                <li onClick={() => navigateTo('about')} className="hover:text-primary cursor-pointer transition-colors">À propos</li>
-                <li onClick={() => navigateTo('privacy')} className="hover:text-primary cursor-pointer transition-colors">Confidentialité</li>
-                <li onClick={() => navigateTo('cookies')} className="hover:text-primary cursor-pointer transition-colors">Cookies</li>
-                <li onClick={() => navigateTo('terms')} className="hover:text-primary cursor-pointer transition-colors">Conditions</li>
+                <li><button onClick={() => navigateTo('about')} className="hover:text-primary">À propos</button></li>
+                <li><button onClick={() => navigateTo('legal')} className="hover:text-primary">Mentions légales</button></li>
+                <li><button onClick={() => navigateTo('privacy')} className="hover:text-primary">Confidentialité</button></li>
+                <li><button onClick={() => navigateTo('cookies')} className="hover:text-primary">Cookies</button></li>
+                <li><button onClick={() => navigateTo('terms')} className="hover:text-primary">Conditions</button></li>
               </ul>
           </div>
 

@@ -63,3 +63,9 @@
   scrollbar-width: none;
 }
 
+
+/* Collapse unfilled provider units without hiding genuine paid creatives. */
+ins.adsbygoogle[data-ad-status="unfilled"],
+.ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none !important;
+}

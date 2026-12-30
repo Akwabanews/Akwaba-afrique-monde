@@ -46,12 +46,12 @@ export const AuthorProfile: React.FC<AuthorProfileProps> = ({
           <div className="space-y-8 sticky top-24">
             <div className="relative group">
               <div className="aspect-square rounded-[60px] overflow-hidden shadow-2xl border-8 border-white ring-1 ring-slate-100">
-                <img 
+                {author.image ? (<img 
                   src={optimizeImage(author.image, 800)} 
                   alt={author.name}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   referrerPolicy="no-referrer"
-                />
+                />) : (<div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-700 font-bold text-3xl" aria-label={author.name}>{author.name.split(' ').map(part => part[0]).join('').slice(0, 3)}</div>)}
               </div>
               <motion.div 
                 initial={{ scale: 0 }}
