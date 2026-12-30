@@ -1,0 +1,13 @@
+# BEGIN AKWABA URL
+RewriteEngine On
+RewriteRule ^article/burkina-faso-les-administrations-invitees-a-utiliser-le-terme-camarade/?$ /article/burkina-faso-les-administrations-invitees-a-utiliser-le-terme-camarade- [R=301,L]
+RewriteRule ^article/canicule-connaissez-vous-vraiment-les-seuils-de-vigilance-de-votre-departement/?$ /article/canicule-connaissez-vous-vraiment-les-seuils-de-vigilance-de-votre-departement- [R=301,L]
+RewriteRule ^article/carte-bancaire-vers-la-fin-du-code-a-4-chiffres/?$ /article/carte-bancaire-vers-la-fin-du-code-a-4-chiffres- [R=301,L]
+RewriteRule ^article/cinema-africain-locarno-open-doors-2027-candidatures-14-janvier/?$ /article/cinema-africain-a-locarno-trois-parcours-pour-les-candidats-a-open-doors-2027 [R=301,L]
+RewriteRule ^article/cote-ivoire-abidjan-80-professionnels-postes-telecommunications-numerique-distingues/?$ /article/a-abidjan-80-professionnels-des-postes-des-telecommunications-et-du-numerique-distingues [R=301,L]
+RewriteRule ^article/cristiano-ronaldo-devrait-faire-son-retour-en-equipe-nationale-portugaise-lannee-prochaine-pour-une-derniere-danse/?$ /article/cristiano-ronaldo-devrait-faire-son-retour-en-equipe-nationale-portugaise-lannee-prochaine-pour-une-derniere-danse- [R=301,L]
+RewriteRule ^article/france-nouveaux-plans-epargne-logement-taux-janvier-2027/?$ /article/en-france-le-taux-des-nouveaux-plans-epargne-logement-passe-a-250-le-1er-janvier-2027 [R=301,L]
+RewriteRule ^article/gyokeres-est-de-retour/?$ /article/-gyokeres-est-de-retour- [R=301,L]
+RewriteRule ^article/le-monde-de-la-nba-en-deuil/?$ /article/le-monde-de-la-nba-en-deuil- [R=301,L]
+RewriteRule ^article/neymar-absent-face-a-pallieras/?$ /article/neymar-absent-face-a-pallieras- [R=301,L]
+# END AKWABA URL
