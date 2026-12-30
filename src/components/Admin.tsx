@@ -1,3 +1,4 @@
+import { articleByline } from '../lib/articleByline';
 import React, { useState, useEffect } from 'react';
 import { 
   Lock, 
@@ -2059,8 +2060,6 @@ export const AdminEditor = ({
     // Article specific
     ...(type === 'article' ? {
       category: data.category || 'Afrique',
-      author: data.author || 'Équipe Akwaba Info',
-      authorRole: data.authorRole || 'Journaliste',
       source: data.source || '',
       readingTime: data.readingTime || '4 min',
       views: data.views || 0,
@@ -2071,7 +2070,7 @@ export const AdminEditor = ({
       location: data.location || '',
       category: data.category || 'Événement Culturel',
     }),
-    ...data
+    ...(type === 'article' ? articleByline(data) : data)
   });
   
   const [previewMode, setPreviewMode] = useState(false);
