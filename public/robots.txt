@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://akwaba-infos.fr/sitemap.xml
+Sitemap: https://akwaba-infos.fr/news-sitemap.xml

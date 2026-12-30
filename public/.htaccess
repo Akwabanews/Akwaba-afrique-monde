@@ -1,0 +1,7 @@
+# Apache/LiteSpeed: only article routes fall back to the SPA.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^article/[^/]+/?$ index.html [L]
+</IfModule>
