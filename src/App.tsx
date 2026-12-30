@@ -1,3 +1,4 @@
+import { articleByline } from './lib/articleByline';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   Menu, 
@@ -1922,7 +1923,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<FirebaseUser | null>(null);
   const [isAuthChecked, setIsAuthChecked] = useState(false);
   const [editingArticle, setEditingArticle] = useState<Article | null>(null);
-  const [adminArticles, setAdminArticles] = useState<Article[]>(() => {
+  const [rawArticles, setAdminArticles] = useState<Article[]>(() => {
     try {
       const saved = localStorage.getItem('akwaba_admin_articles');
       if (saved) {
@@ -1934,6 +1935,7 @@ export default function App() {
       return MOCK_ARTICLES;
     }
   });
+  const adminArticles = React.useMemo(() => rawArticles.map(articleByline), [rawArticles]);
   const [adminEvents, setAdminEvents] = useState<Event[]>(() => {
     try {
       const saved = localStorage.getItem('akwaba_admin_events');
@@ -2373,7 +2375,7 @@ export default function App() {
 
   const handleSaveArticle = async (article: Partial<Article>) => {
     try {
-      const art = article as Article;
+      const art = articleByline(article as Article);
       await SupabaseService.saveArticle(art);
       if (art.image) SupabaseService.trackMedia(art.image, 'image');
       if (art.video) SupabaseService.trackMedia(art.video, 'video');
